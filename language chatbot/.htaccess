@@ -1,0 +1,8 @@
+# Prefer a web document root set to public/. These rules are a fallback for XAMPP.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(?:config|models|controllers|routes|middleware|utils|database|tests|docs|services|data)(?:/|$) - [F,L,NC]
+</IfModule>
+<FilesMatch "(^\.|\.(sql|ini|log)$|^README\.md$)">
+    Require all denied
+</FilesMatch>
