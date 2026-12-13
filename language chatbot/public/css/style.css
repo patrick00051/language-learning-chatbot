@@ -1,645 +1,542 @@
-/* =========================
-
-1. GLOBAL STYLES
-   ========================= */
-
+/* ==========================================================
+   COLORS: change these and the whole app updates
+   ========================================================== */
 :root {
---primary: #6c4ce3;
---primary-dark: #5032bd;
---primary-light: #f1edff;
---text: #24213a;
---muted: #77758a;
---background: #faf9ff;
---white: #ffffff;
---border: #e7e3f1;
---success: #16834a;
---error: #c0392b;
+  --primary: #0f766e;
+  --primary-dark: #115e59;
+  --sidebar: #0b2e2b;
+  --bg: #f3f6f5;
+  --card: #ffffff;
+  --text: #17212b;
+  --muted: #64748b;
+  --border: #dde5e3;
+  --good: #16a34a;
+  --bad: #dc2626;
+  --accent: #d97706;
+  --radius: 10px;
 }
 
+/* ==========================================================
+   BASE
+   ========================================================== */
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
-  }
-
-html {
-scroll-behavior: smooth;
+  margin: 0;
 }
 
 body {
-font-family: Arial, Helvetica, sans-serif;
-background: var(--background);
-color: var(--text);
-line-height: 1.6;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
 }
 
-a {
-text-decoration: none;
-color: inherit;
+a { color: inherit; }
+
+/* ==========================================================
+   LAYOUT: sidebar + main area
+   ========================================================== */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+aside {
+  width: 220px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 14px;
+  background: var(--sidebar);
+  color: #fff;
+}
+
+aside h2 {
+  font-size: 18px;
+  margin-bottom: 14px;
+}
+
+aside a {
+  color: #a7d3cd;
+  text-decoration: none;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+aside a.on,
+aside a:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+aside .out { margin-top: auto; }
+
+main {
+  flex: 1;
+  min-width: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.top h1 { font-size: 22px; }
+.who { color: var(--muted); font-size: 14px; }
+#menu { display: none; }
+
+/* ==========================================================
+   COMMON ELEMENTS: card, buttons, forms
+   ========================================================== */
+.card,.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
 }
 
 button,
+.btn,.newlang {
+  font: inherit;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+
+.pri {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.pri:hover { background: var(--primary-dark); }
+
+.dng { color: var(--bad); }
+
 input,
-select {
-font: inherit;
+select,
+textarea {
+  font: inherit;
+  width: 100%;
+  padding: 9px 11px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
 }
 
-button,
-a {
--webkit-tap-highlight-color: transparent;
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
 }
 
-/* =========================
-2. NAVIGATION BAR
-========================= */
-
-.navbar {
-min-height: 78px;
-padding: 18px 8%;
-background: var(--white);
-display: flex;
-justify-content: space-between;
-align-items: center;
-gap: 24px;
-border-bottom: 1px solid var(--border);
-}
-
-.logo {
-color: var(--primary);
-font-size: 27px;
-font-weight: 800;
-letter-spacing: -1px;
-}
-
-.navbar nav {
-display: flex;
-align-items: center;
-gap: 28px;
-}
-
-.navbar nav a {
-color: var(--muted);
-font-size: 14px;
-font-weight: 600;
-transition: color 0.2s;
-}
-
-.navbar nav a:hover,
-.navbar nav a.active {
-color: var(--primary);
-}
-
-.navbar nav .nav-button {
-background: var(--primary);
-color: var(--white);
-padding: 11px 20px;
-border-radius: 9px;
-}
-
-.navbar nav .nav-button:hover {
-background: var(--primary-dark);
-color: var(--white);
-}
-
-/* =========================
-3. BUTTONS
-========================= */
-
-.button {
-display: inline-flex;
-justify-content: center;
-align-items: center;
-padding: 13px 24px;
-border: none;
-border-radius: 10px;
-font-weight: 700;
-cursor: pointer;
-transition: transform 0.2s, background 0.2s;
-}
-
-.button:hover {
-transform: translateY(-2px);
-}
-
-.primary-button {
-background: var(--primary);
-color: var(--white);
-}
-
-.primary-button:hover {
-background: var(--primary-dark);
-}
-
-.secondary-button {
-background: var(--white);
-color: var(--primary);
-border: 1px solid var(--border);
-}
-
-.white-button {
-background: var(--white);
-color: var(--primary);
-}
-
-.full-width {
-width: 100%;
-}
-
-/* =========================
-4. HOME HERO SECTION
-========================= */
-
-.hero {
-padding: 85px 8%;
-min-height: 560px;
-display: grid;
-grid-template-columns: 1.2fr 0.8fr;
-align-items: center;
-gap: 65px;
-background: linear-gradient(135deg, #f8f6ff, #eeebff);
-}
-
-.tagline {
-display: inline-block;
-color: var(--primary);
-font-size: 12px;
-font-weight: 800;
-letter-spacing: 1.6px;
-margin-bottom: 15px;
-}
-
-.hero h1 {
-font-size: clamp(35px, 4.5vw, 58px);
-line-height: 1.15;
-letter-spacing: -1.8px;
-margin-bottom: 22px;
-}
-
-.hero h1 span {
-color: var(--primary);
-}
-
-.hero-content > p {
-max-width: 560px;
-color: var(--muted);
-font-size: 16px;
-margin-bottom: 30px;
-}
-
-.hero-buttons {
-display: flex;
-flex-wrap: wrap;
-gap: 14px;
-}
-
-.hero-card {
-background: var(--white);
-padding: 32px;
-border-radius: 24px;
-box-shadow: 0 20px 60px rgba(71, 47, 150, 0.12);
-}
-
-.chat-icon {
-width: 65px;
-height: 65px;
-display: grid;
-place-items: center;
-background: var(--primary-light);
-border-radius: 18px;
-font-size: 30px;
-margin-bottom: 20px;
+label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 10px 0 4px;
 }
 
-.hero-card h2 {
-font-size: 23px;
-margin-bottom: 8px;
+.err {
+  color: var(--bad);
+  font-size: 12px;
+  min-height: 16px;
 }
 
-.hero-card > p {
-color: var(--muted);
-margin-bottom: 22px;
-}
-
-.chat-message {
-background: #f4f1ff;
-padding: 14px;
-border-radius: 12px;
-margin-top: 12px;
-font-size: 14px;
-}
-
-.chat-message strong {
-color: var(--primary);
-}
-
-.chat-message p {
-margin-top: 5px;
-}
-
-.user-message {
-background: #f2f3f8;
-}
-
-/* =========================
-5. HOME SECTIONS
-========================= */
-
-.section-container {
-padding: 80px 8%;
-}
-
-.section-heading {
-text-align: center;
-max-width: 650px;
-margin: 0 auto 45px;
-}
-
-.section-heading h2 {
-font-size: 34px;
-margin-bottom: 10px;
-}
-
-.section-heading p {
-color: var(--muted);
-}
-
-.language-grid {
-display: grid;
-grid-template-columns: repeat(4, 1fr);
-gap: 20px;
-}
-
-.language-card,
-.feature-card {
-background: var(--white);
-padding: 28px 22px;
-border: 1px solid var(--border);
-border-radius: 17px;
-transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.language-card:hover,
-.feature-card:hover {
-transform: translateY(-5px);
-box-shadow: 0 12px 30px rgba(71, 47, 150, 0.09);
-}
-
-.language-emoji {
-display: block;
-font-size: 37px;
-margin-bottom: 14px;
-}
-
-.language-card h3,
-.feature-card h3 {
-margin-bottom: 8px;
-}
 
-.language-card p,
-.feature-card p {
-color: var(--muted);
-font-size: 14px;
+/* ==========================================================
+   CHAT PAGE
+   ========================================================== */
+.chat {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 16px;
+  height: calc(100vh - 100px);
 }
 
-.features {
-background: #f3f0ff;
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
-.feature-grid {
-display: grid;
-grid-template-columns: repeat(4, 1fr);
-gap: 20px;
+.msgs {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 2px;
 }
 
-.feature-icon {
-display: block;
-font-size: 32px;
-margin-bottom: 15px;
+/* chat bubbles */
+.b {
+  max-width: 75%;
+  padding: 9px 13px;
+  border-radius: 14px;
+  word-wrap: break-word;
 }
 
-/* =========================
-6. CALL TO ACTION
-========================= */
-
-.cta-section {
-padding: 65px 8%;
-background: var(--primary);
-text-align: center;
-color: var(--white);
+.b.user {
+  align-self: flex-end;
+  background: var(--primary);
+  color: #fff;
+  border-bottom-right-radius: 4px;
 }
 
-.cta-section h2 {
-font-size: 32px;
-margin-bottom: 10px;
+.b.bot {
+  align-self: flex-start;
+  background: #e8eeed;
+  border-bottom-left-radius: 4px;
 }
 
-.cta-section p {
-margin-bottom: 25px;
-color: #eee9ff;
+.b.typing {
+  color: var(--muted);
+  font-style: italic;
 }
 
-/* =========================
-7. FOOTER
-========================= */
-
-.footer {
-text-align: center;
-padding: 30px 8%;
-background: var(--white);
-border-top: 1px solid var(--border);
+.send {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
 }
 
-.footer .logo {
-display: inline-block;
-margin-bottom: 8px;
+/* right-hand panel */
+.side {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.footer p {
-font-size: 13px;
-color: var(--muted);
-margin-top: 5px;
+.fix,
+.word {
+  padding: 6px 10px;
+  margin-top: 8px;
+  font-size: 14px;
 }
-
-/* =========================
-8. AUTHENTICATION PAGES
-========================= */
 
-.auth-body {
-min-height: 100vh;
+.fix {
+  background: #fffbeb;
+  border-left: 3px solid var(--accent);
 }
+.fix s { color: var(--bad); }
+.fix b { color: var(--good); }
 
-.auth-container {
-min-height: calc(100vh - 150px);
-padding: 55px 20px;
-display: flex;
-justify-content: center;
-align-items: center;
+.word {
+  background: #ecfdf5;
+  border-left: 3px solid var(--good);
 }
 
-.auth-card {
-width: 100%;
-max-width: 460px;
-padding: 38px;
-background: var(--white);
-border: 1px solid var(--border);
-border-radius: 22px;
-box-shadow: 0 15px 45px rgba(71, 47, 150, 0.08);
-}
+.empty { color: var(--muted); font-size: 14px; }
+.opts  { display: flex; gap: 8px; margin-bottom: 10px; }
 
-.signup-card {
-max-width: 500px;
+/* ==========================================================
+   DISCUSSION PAGE
+   ========================================================== */
+.disc {
+  display: grid;
+  grid-template-columns: 190px 1fr 190px;
+  gap: 16px;
+  height: calc(100vh - 100px);
 }
 
-.back-link {
-display: inline-block;
-font-size: 13px;
-color: var(--muted);
-margin-bottom: 25px;
+.rooms button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 6px;
 }
 
-.back-link:hover {
-color: var(--primary);
+.rooms button.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
 }
 
-.auth-heading {
-text-align: center;
-margin-bottom: 28px;
+.m {
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
 }
 
-.auth-icon {
-display: inline-grid;
-place-items: center;
-width: 65px;
-height: 65px;
-font-size: 30px;
-background: var(--primary-light);
-border-radius: 20px;
-margin-bottom: 15px;
+.m.tutor {
+  background: #fffbeb;
+  border-color: #f3d18a;
 }
 
-.auth-heading h1 {
-font-size: 28px;
-margin-bottom: 8px;
-}
+.m small { color: var(--muted); }
 
-.auth-heading p {
-color: var(--muted);
-font-size: 14px;
+.badge {
+  font-size: 11px;
+  padding: 1px 7px;
+  margin: 0 6px;
+  border-radius: 99px;
+  background: #e2e8f0;
 }
+.badge.tutor { background: var(--accent); color: #fff; }
+.badge.admin { background: #475569; color: #fff; }
 
-.form-group {
-margin-bottom: 19px;
+.mem {
+  padding: 6px 0;
+  font-size: 14px;
+  border-bottom: 1px solid var(--border);
 }
 
-.form-group label {
-display: block;
-font-size: 14px;
-font-weight: 700;
-margin-bottom: 7px;
+/* ==========================================================
+   ADMIN DASHBOARD
+   ========================================================== */
+/* ---------- Stat cards ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 180px));
+  justify-content: start;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
-.form-group input,
-.form-group select {
-width: 100%;
-min-height: 48px;
-padding: 12px 14px;
-border: 1px solid var(--border);
-border-radius: 9px;
-background: var(--white);
-color: var(--text);
-outline: none;
+.stat b {
+  display: block;
+  font-size: 38px;
+  line-height: 1;
+  margin-bottom: 8px;
 }
 
-.form-group input:focus,
-.form-group select:focus {
-border-color: var(--primary);
-box-shadow: 0 0 0 3px rgba(108, 76, 227, 0.10);
+.stat span {
+  color: var(--muted);
+  font-size: 14px;
 }
-
-.form-group input[readonly] {
-background: #f4f3f8;
-color: var(--muted);
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
 }
 
-.auth-switch {
-text-align: center;
-margin-top: 25px;
-font-size: 14px;
-color: var(--muted);
+#side {
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 
-.auth-switch a {
-color: var(--primary);
-font-weight: 700;
+.admin-layout main {
+  flex: 1;
+  min-width: 0;     /* stops wide charts from pushing the page sideways */
+  padding: 32px;
 }
 
-.form-message {
-margin-top: 15px;
-font-size: 14px;
-text-align: center;
+/* Fixes the right-hand card sitting lower than the left one */
+.charts .card {
+  margin-top: 0;
 }
 
-.form-message.success {
-color: var(--success);
+/* ==========================================================
+   USERS TABLE
+   ========================================================== */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
-.form-message.error {
-color: var(--error);
+.bar input {
+  flex: 1;
+  min-width: 180px;
 }
 
-/* =========================
-9. PROFILE PAGE
-========================= */
+.bar select { width: auto; }
 
-.profile-container {
-width: min(900px, 90%);
-margin: 50px auto 70px;
-}
+.tw { overflow-x: auto; }
 
-.profile-banner {
-display: flex;
-align-items: center;
-gap: 25px;
-padding: 35px;
-background: linear-gradient(135deg, #eeeaff, #faf8ff);
-border-radius: 20px;
-margin-bottom: 30px;
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
 }
 
-.profile-avatar {
-flex-shrink: 0;
-width: 90px;
-height: 90px;
-display: grid;
-place-items: center;
-border-radius: 50%;
-background: var(--primary);
-color: var(--white);
-font-size: 38px;
-font-weight: 800;
+th,
+td {
+  text-align: left;
+  padding: 10px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
 }
 
-.profile-banner h1 {
-font-size: 30px;
-margin-bottom: 5px;
+td select {
+  width: auto;
+  padding: 4px 6px;
 }
 
-.profile-banner p {
-color: var(--muted);
+.st {
+  font-size: 12px;
+  padding: 2px 9px;
+  border-radius: 99px;
 }
+.st.active   { background: #dcfce7; color: #166534; }
+.st.inactive { background: #fee2e2; color: #991b1b; }
 
-.profile-card {
-padding: 35px;
-background: var(--white);
-border: 1px solid var(--border);
-border-radius: 20px;
-box-shadow: 0 10px 35px rgba(71, 47, 150, 0.05);
+/* ==========================================================
+   DIALOG (popup)
+   ========================================================== */
+dialog {
+  width: min(420px, 92vw);
+  padding: 22px;
+  border: none;
+  border-radius: 12px;
 }
 
-.profile-card-heading {
-margin-bottom: 28px;
-}
+dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
 
-.profile-card-heading h2 {
-margin-bottom: 5px;
+.row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
 }
 
-.profile-card-heading p {
-color: var(--muted);
-font-size: 14px;
+/* ==========================================================
+   CHATBOT SETTINGS, ANALYTICS, FORUM MANAGEMENT
+   ========================================================== */
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
 }
-
-/* =========================
-10. RESPONSIVE DESIGN
-========================= */
 
-@media (max-width: 900px) {
-.hero {
-grid-template-columns: 1fr;
-gap: 40px;
-padding-top: 60px;
-padding-bottom: 60px;
+.charts2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 16px;
 }
 
+.card h3 { margin-bottom: 8px; }
+.card + .card { margin-top: 14px; }
+.grid2 .card + .card,
+.charts2 .card + .card { margin-top: 0; }
 
-.language-grid,
-.feature-grid {
-    grid-template-columns: repeat(2, 1fr);
-}
+textarea { resize: vertical; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-
+input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--primary);
 }
 
-@media (max-width: 600px) {
-.navbar {
-padding: 16px 5%;
-flex-wrap: wrap;
+.chk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  font-size: 14px;
+  color: var(--text);
 }
-
 
-.logo {
-    font-size: 24px;
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
 }
 
-.navbar nav {
-    gap: 14px;
-    flex-wrap: wrap;
+.mini {
+  font-size: 12px;
+  padding: 3px 9px;
 }
 
-.navbar nav a {
-    font-size: 12px;
+.add {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
 }
 
-.hero {
-    padding: 50px 6%;
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.hero h1 {
-    font-size: 36px;
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  font-size: 14px;
+  border-radius: 99px;
+  background: #e8eeed;
 }
 
-.hero-card {
-    padding: 24px;
+.chip button {
+  padding: 0 7px;
+  border: none;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.4;
 }
+.chip button:hover { color: var(--bad); }
 
-.section-container {
-    padding: 55px 6%;
+/* save message next to the buttons (class is "ok" or "err") */
+#note {
+  margin-right: auto;
+  align-self: center;
+  font-size: 14px;
 }
+#note.ok { color: var(--good); }
 
-.section-heading h2 {
-    font-size: 28px;
+td.wrap {
+  white-space: normal;
+  min-width: 220px;
 }
 
-.language-grid,
-.feature-grid {
-    grid-template-columns: 1fr;
-}
+.st.open      { background: #fef3c7; color: #92400e; }
+.st.removed   { background: #fee2e2; color: #991b1b; }
+.st.dismissed { background: #e2e8f0; color: #475569; }
 
-.auth-card {
-    padding: 25px 20px;
-}
+/* ==========================================================
+   MOBILE (screens under 860px)
+   ========================================================== */
+@media (max-width: 860px) {
+  /* sidebar becomes a slide-in menu */
+  aside {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 5;
+    transform: translateX(-100%);
+    transition: transform 0.2s;
+  }
+  aside.open { transform: none; }
+  #menu { display: inline-block; }
 
-.profile-container {
-    width: 92%;
-    margin-top: 30px;
-}
+  /* stack columns */
+  .chat,
+  .disc,
+  .charts,
+  .grid2,
+  .charts2 { grid-template-columns: 1fr; }
 
-.profile-banner {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 25px;
-}
+  .chat,
+  .disc { height: auto; }
 
-.profile-card {
-    padding: 25px 20px;
+  .msgs { height: 55vh; flex: none; }
+  .b { max-width: 90%; }
 }
+aside nav{display:flex;flex-direction:column;gap:6px}
 
-
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
 }
-
-/* Account deletion and pending forms */
-[hidden] { display: none !important; }
-.delete-section { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--border); }
-.delete-section p { margin: 8px 0 14px; }
-.danger-button { background: var(--error); color: white; }
-button:disabled { opacity: .65; cursor: not-allowed; }
