@@ -1,37 +1,84 @@
+
 <?php
 declare(strict_types=1);
 
 ini_set('display_errors', '0');
+
 $root = dirname(__DIR__);
+
+// ===================== CONFIGURATION =====================
+
 require_once $root . '/config/database.php';
+
+// ===================== UTILITIES =====================
+
 require_once $root . '/utils/response.php';
 require_once $root . '/utils/helpers.php';
+
+// ===================== MIDDLEWARE =====================
+
 require_once $root . '/middleware/authMiddleware.php';
 require_once $root . '/middleware/roleMiddleware.php';
 require_once $root . '/middleware/validationMiddleware.php';
+
+// ===================== MODELS =====================
+
 require_once $root . '/models/User.php';
+
+// ===================== CONTROLLERS =====================
+
 require_once $root . '/controllers/AuthController.php';
 require_once $root . '/controllers/ProfileController.php';
+require_once $root . '/controllers/AdminController.php';
+require_once $root . '/controllers/DiscussionController.php';
+// ===================== ROUTING =====================
+require_once $root . '/models/ForumRoom.php';
+require_once $root . '/models/ForumMessage.php';
+require_once $root . '/models/ForumReport.php';
 
 try {
     $route = $_GET['route'] ?? '';
-    if (!is_string($route)) errorResponse(400, 'Invalid route.');
+
+    if (!is_string($route)) {
+        errorResponse(400, 'Invalid route.');
+    }
+
     $route = trim($route, '/');
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+    // Redirect to the frontend home page.
     if ($route === '' && $method === 'GET') {
         header('Location: frontend/Home.html');
         exit;
     }
-    $routes = require $root . '/routes/auth.php';
-    // Add the team's other route maps here after agreeing on a shared convention.
-    if (!isset($routes[$route])) errorResponse(404, 'Route not found.');
+
+    // Load and combine route files.
+    $routes = array_merge(
+        require $root . '/routes/auth.php',
+        require $root . '/routes/admin.php'
+    );
+
+    // Check whether the route exists.
+    if (!isset($routes[$route])) {
+        errorResponse(404, 'Route not found.');
+    }
+
+    // Check whether the HTTP method is supported.
     if (!isset($routes[$route][$method])) {
         header('Allow: ' . implode(', ', array_keys($routes[$route])));
         errorResponse(405, 'Method not allowed.');
     }
-    if (in_array($method, ['POST', 'PUT', 'DELETE'], true)) requireWriteHeader();
+
+    // Require the security header for modifying requests.
+    if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+        requireWriteHeader();
+    }
+
+    // Execute the requested route.
     $routes[$route][$method]();
+
 } catch (Throwable $e) {
     error_log(get_class($e) . ': ' . $e->getMessage());
+
     errorResponse(500, 'Server error. Please try again later.');
 }
