@@ -38,6 +38,8 @@ require_once $root . '/controllers/AdminController.php';
 require_once $root . '/controllers/DiscussionController.php';
 require_once $root . '/controllers/ChatbotController.php';
 // ===================== ROUTING =====================
+
+
 try {
     $route = $_GET['route'] ?? '';
 
@@ -57,7 +59,7 @@ try {
     // Load and combine route files.
     $routes = array_merge(
     require $root . '/routes/auth.php',
-    require $root . '/routes/admin.php',
+    require $root . '/routes/AdminRoutes.php',
     require $root . '/routes/forum.php',
     require $root . '/routes/chatbot.php'
     );
