@@ -9,13 +9,14 @@ CREATE TABLE IF NOT EXISTS forum_rooms (
 
 CREATE TABLE IF NOT EXISTS forum_messages (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    room_id INT NOT NULL,
-    user_id INT NOT NULL,
+    room_id INT UNSIGNED NOT NULL,
+    user_id INT UNSIGNED NOT NULL,
     body VARCHAR(1000) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
     FOREIGN KEY (room_id) REFERENCES forum_rooms(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
+) ENGINE=InnoDB;
 
 -- A report keeps a copy of the message, so it is still readable after the message is removed.
 CREATE TABLE IF NOT EXISTS forum_reports (
