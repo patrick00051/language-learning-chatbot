@@ -23,7 +23,7 @@ try {
         exit;
     }
     $routes = require $root . '/routes/auth.php';
-    // Add the team's other route maps here after agreeing on a shared convention.
+    $routes += require $root . '/routes/tutor.php';
     if (!isset($routes[$route])) errorResponse(404, 'Route not found.');
     if (!isset($routes[$route][$method])) {
         header('Allow: ' . implode(', ', array_keys($routes[$route])));

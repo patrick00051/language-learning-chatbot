@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tutor Dashboard | LinguaFlow</title>
+    <link rel="stylesheet" href="../css/tutor/tutorBase.css" />
+    <link rel="stylesheet" href="../css/tutor/TutorDashboard.css" />
+  </head>
+  <body>
+    <nav class="navbar">
+      <a class="logo" href="TutorDashboard.html">LinguaFlow<span>.</span></a>
+      <div class="nav-links">
+        <a href="TutorDashboard.html">Dashboard</a
+        ><a href="TutorStudents.html">Students</a
+        ><a href="TutorResources.html">Resources</a
+        ><a href="TutorForum.html">Forum</a>
+      <a href="Profile.html">Profile</a></div>
+    </nav>
+    <main class="tutor-page">
+      <div class="tutor-container">
+        <div class="tutor-heading">
+          <div>
+            <p class="tutor-eyebrow">TUTOR AREA / DASHBOARD</p>
+            <h1>Welcome back, Tutor! 👋</h1>
+            <p>Here is an overview of your learning community.</p>
+          </div>
+          <span class="tutor-demo">Tutor</span>
+        </div>
+        <div class="tutor-stats">
+          <div class="tutor-stat">
+            <span>👥</span>
+            <p>My Students</p>
+            <strong>–</strong><small>Students in your languages</small>
+          </div>
+          <div class="tutor-stat">
+            <span>💬</span>
+            <p>Recent Questions</p>
+            <strong>–</strong><small>Latest student questions</small>
+          </div>
+          <div class="tutor-stat">
+            <span>📚</span>
+            <p>Shared Resources</p>
+            <strong>–</strong><small>Learning materials</small>
+          </div>
+          <div class="tutor-stat">
+            <span>🗣️</span>
+            <p>Forum Discussions</p>
+            <strong>–</strong><small>Student discussions</small>
+          </div>
+        </div>
+        <div class="tutor-grid">
+          <section class="tutor-panel">
+            <div class="tutor-panel-title">
+              <div>
+                <h2>Recent student questions</h2>
+                <p>Latest questions from language learners</p>
+              </div>
+              <span class="tutor-chip">Latest</span>
+            </div>
+            <div id="recent-questions"></div>
+          </section>
+          <section class="tutor-panel">
+            <div class="tutor-panel-title">
+              <div>
+                <h2>Quick access</h2>
+                <p>Go to your main tutor tools</p>
+              </div>
+            </div>
+            <div class="tutor-actions">
+              <a href="TutorStudents.html"
+                >👥
+                <span
+                  ><strong>Students List</strong
+                  ><small>View students and their progress</small></span
+                ><b>›</b></a
+              ><a href="TutorResources.html"
+                >📁
+                <span
+                  ><strong>Resources</strong
+                  ><small>Manage learning materials</small></span
+                ><b>›</b></a
+              ><a href="TutorForum.html"
+                >💭
+                <span
+                  ><strong>Discussion Forum</strong
+                  ><small>Answer student questions</small></span
+                ><b>›</b></a
+              >
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <script src="../js/main.js"></script>
+    <script src="../js/tutor/tutorApi.js"></script>
+    <script src="../js/tutor/tutorDashboard.js"></script>
+  </body>
+</html>
