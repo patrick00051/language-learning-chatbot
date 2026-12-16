@@ -24,6 +24,11 @@ require_once $root . '/middleware/validationMiddleware.php';
 // ===================== MODELS =====================
 
 require_once $root . '/models/User.php';
+require_once $root . '/models/ForumRoom.php';
+require_once $root . '/models/ForumMessage.php';
+require_once $root . '/models/ForumReport.php';
+require_once $root . '/models/Chatbot.php';
+require_once $root . '/models/Correction.php';
 
 // ===================== CONTROLLERS =====================
 
@@ -31,11 +36,8 @@ require_once $root . '/controllers/AuthController.php';
 require_once $root . '/controllers/ProfileController.php';
 require_once $root . '/controllers/AdminController.php';
 require_once $root . '/controllers/DiscussionController.php';
+require_once $root . '/controllers/ChatbotController.php';
 // ===================== ROUTING =====================
-require_once $root . '/models/ForumRoom.php';
-require_once $root . '/models/ForumMessage.php';
-require_once $root . '/models/ForumReport.php';
-
 try {
     $route = $_GET['route'] ?? '';
 
@@ -54,8 +56,10 @@ try {
 
     // Load and combine route files.
     $routes = array_merge(
-        require $root . '/routes/auth.php',
-        require $root . '/routes/admin.php'
+    require $root . '/routes/auth.php',
+    require $root . '/routes/admin.php',
+    require $root . '/routes/forum.php',
+    require $root . '/routes/chatbot.php'
     );
 
     // Check whether the route exists.
