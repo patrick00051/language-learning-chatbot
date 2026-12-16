@@ -1,6 +1,6 @@
 -- Standalone development schema. Merge into the team's SQL after agreeing on user IDs and fields.
-CREATE DATABASE IF NOT EXISTS language_learning_platform CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE language_learning_platform;
+CREATE DATABASE IF NOT EXISTS language_learning;
+USE language_learning;
 
 CREATE TABLE IF NOT EXISTS users (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
