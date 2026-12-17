@@ -105,6 +105,7 @@ $userId = (int) $user['id'];
      * JSON body: { "content": "Hello" }
      */
   
+
 public function send(): never
 {
     $user = $this->currentStudent();
@@ -115,6 +116,7 @@ public function send(): never
     $this->getConversation($conversationId, $userId);
 
     $input = readJsonBody();
+
     $content = $input['content'] ?? '';
 
     if (!is_string($content)) {
@@ -125,6 +127,38 @@ public function send(): never
 
     if ($content === '' || mb_strlen($content, 'UTF-8') > 5000) {
         errorResponse(422, 'Message is required and must not exceed 5000 characters.');
+    }
+
+    // Get the selected language.
+    $languages = [
+        'en' => 'English',
+        'fr' => 'French',
+        'de' => 'German',
+        'es' => 'Spanish',
+        'ar' => 'Arabic'
+    ];
+
+    $languageCode = $input['language'] ?? '';
+
+
+    if (!is_string($languageCode) || !isset($languages[$languageCode])) {
+        errorResponse(422, 'Please select a valid learning language.');
+    }
+
+    $targetLanguage = $languages[$languageCode];
+      (new Conversation())->updateLanguage(
+    $conversationId,
+    $userId,
+    $targetLanguage
+);
+
+    // Get the student's learning level.
+    $level = $input['level'] ?? 'Beginner';
+
+    $allowedLevels = ['Beginner', 'Intermediate', 'Advanced'];
+
+    if (!is_string($level) || !in_array($level, $allowedLevels, true)) {
+        errorResponse(422, 'Invalid learning level.');
     }
 
     $messages = new Message();
@@ -140,7 +174,6 @@ public function send(): never
         // Load conversation history.
         $history = $messages->forConversation($conversationId);
 
-        // Keep only the fields needed by the AI.
         $aiMessages = [];
 
         foreach ($history as $message) {
@@ -150,20 +183,16 @@ public function send(): never
             ];
         }
 
-        // Get the student's preferred language.
-        $targetLanguage = $user['preferred_language'] ?? '';
-
-        if (!is_string($targetLanguage) || trim($targetLanguage) === '') {
-            throw new RuntimeException('Please select your preferred learning language.');
-        }
-
         // Generate the AI response.
         $aiService = new AIService();
 
-        $reply = $aiService->generateReply(
-            $aiMessages,
-            $targetLanguage
-        );
+$aiResult = $aiService->generateReply(
+    $aiMessages,
+    $targetLanguage,
+    $level
+);
+
+$reply = $aiResult['reply'];
 
         // Save the assistant response.
         $assistantId = $messages->create(
@@ -173,14 +202,19 @@ public function send(): never
         );
 
         successResponse('Message sent successfully.', [
-            'message' => $messages->find($messageId),
-            'assistant_reply' => $messages->find($assistantId)
-        ], 201);
+    'message' => $messages->find($messageId),
+    'assistant_reply' => $messages->find($assistantId),
+    'corrections' => $aiResult['corrections'],
+    'vocabulary' => $aiResult['vocabulary']
+], 201);
 
     } catch (Throwable $e) {
         error_log('Chatbot AI error: ' . $e->getMessage());
 
-        errorResponse(500, 'Your message was saved, but the AI could not generate a response. Please try again.');
+        errorResponse(
+            500,
+            'Your message was saved, but the AI could not generate a response. Please try again.'
+        );
     }
 }
 

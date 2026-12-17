@@ -62,6 +62,17 @@ final class Conversation
         return $stmt->fetchAll();
     }
 
+ public function updateLanguage(int $id, int $userId, string $language): void
+{
+    $stmt = $this->db()->prepare(
+        'UPDATE conversations
+         SET language = ?
+         WHERE id = ? AND user_id = ?'
+    );
+
+    $stmt->execute([$language, $id, $userId]);
+}
+
     public function rename(int $id, int $userId, string $title): bool
     {
         $stmt = $this->db()->prepare(
@@ -74,6 +85,7 @@ final class Conversation
 
         return $stmt->rowCount() > 0;
     }
+
 
     public function delete(int $id, int $userId): bool
     {
