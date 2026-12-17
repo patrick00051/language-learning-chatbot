@@ -29,6 +29,7 @@ require_once $root . '/models/ForumReport.php';
 require_once $root . '/models/Chatbot.php';
 require_once $root . '/models/Correction.php';
 
+require_once $root . '/services/AnalyticsService.php';
 // ===================== CONTROLLERS =====================
 
 require_once $root . '/controllers/AuthController.php';
