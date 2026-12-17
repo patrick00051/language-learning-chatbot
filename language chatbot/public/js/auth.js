@@ -1,47 +1,104 @@
-// ===== SETTINGS =====
-const ROOT = document.body.dataset.root || "";   // path prefix back to the site root
-const LOGIN_PAGE = "Shome/login.html";                  // your teammate's login file
-const DEV_MODE = true;                           // true = no login needed. Set to false when the real login is ready.
 
-// Fake users used only in DEV_MODE
-const DEV_USERS = {
-  student: { id: 1, name: "Sara Ahmed", role: "student" },
-  tutor:   { id: 2, name: "Omar Hassan", role: "tutor" },
-  admin:   { id: 3, name: "Admin User", role: "admin" }
-};
+// ===== SETTINGS =====
+const ROOT = document.body.dataset.root || "";
+const LOGIN_PAGE = "Shome/login.html";
+const DEV_MODE = false;
 
 // ===== USER =====
 function getUser() {
-  try {
-    return JSON.parse(localStorage.getItem("user"));
-  } catch {
-    return null;
-  }
+    try {
+        return JSON.parse(localStorage.getItem("user"));
+    } catch {
+        return null;
+    }
 }
 
 function logout() {
-  localStorage.removeItem("user");
-  if (DEV_MODE) {
-    location.reload();
-  } else {
-    location.href = ROOT + LOGIN_PAGE;
-  }
+    localStorage.removeItem("user");
+
+    fetch("../public/?route=auth%2Flogout", {
+        method: "POST",
+        credentials: "same-origin"
+    }).finally(() => {
+        location.href = ROOT + LOGIN_PAGE;
+    });
 }
 
-// Call at the top of each page, e.g. requireRole(["student", "tutor"])
-// Returns the user, or null if they were sent to the login page.
 function requireRole(allowedRoles) {
-  let user = getUser();
-  const allowed = user && allowedRoles.includes(user.role);
+    let user = getUser();
+    const allowed = user && allowedRoles.includes(user.role);
 
-  if (allowed) return user;
+    if (allowed) return user;
 
-  if (DEV_MODE) {
-    user = DEV_USERS[allowedRoles[0]];
-    localStorage.setItem("user", JSON.stringify(user));
-    return user;
-  }
+    if (DEV_MODE) {
+        return null;
+    }
 
-  location.href = ROOT + LOGIN_PAGE;
-  return null;
+    location.href = ROOT + LOGIN_PAGE;
+    return null;
+}
+
+// ===== REAL LOGIN =====
+const authLoginForm = document.getElementById("login-form");
+
+if (authLoginForm) {
+
+    authLoginForm.addEventListener("submit", async function (e) {
+
+        e.preventDefault();
+
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+
+        const message = document.getElementById("login-message");
+        const button = authLoginForm.querySelector('button[type="submit"]');
+
+        message.textContent = "Logging in...";
+        button.disabled = true;
+
+        try {
+
+            const response = await fetch("../public/?route=auth%2Flogin", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Linguaflow-Request": "1"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || result.success !== true) {
+                throw new Error(result.message || "Login failed.");
+            }
+
+            const user = result.data.user;
+
+            // Save authenticated user information.
+            localStorage.setItem("user", JSON.stringify(user));
+
+            message.textContent = "Login successful!";
+
+            // Redirect according to role.
+            if (user.role === "admin") {
+                window.location.href = "../admin/Admindashboard.html";
+            } else {
+                window.location.href = "../home/Home.html";
+            }
+
+        } catch (error) {
+
+            message.textContent = error.message;
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+    });
 }
