@@ -10,26 +10,49 @@ function showMessage(element, message, type) {
 
 // Relative URL works in both a public document root and a project subfolder.
 async function apiRequest(route, method = 'GET', body) {
-    const options = { method, credentials: 'same-origin', headers: { Accept: 'application/json' } };
-    if (method !== 'GET') options.headers['X-LinguaFlow-Request'] = '1';
+    const options = {
+        method,
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' }
+    };
+
+    if (method !== 'GET') {
+        options.headers['X-LinguaFlow-Request'] = '1';
+    }
+
     if (body !== undefined) {
         options.headers['Content-Type'] = 'application/json';
         options.body = JSON.stringify(body);
     }
+
+    // Separate the route from its query parameters.
+    const [routePath, queryString] = route.split('?');
+
+    const url = '../index.php?route=' + encodeURIComponent(routePath)
+        + (queryString ? '&' + queryString : '');
+
     let response;
+
     try {
-        response = await fetch('../index.php?route=' + encodeURIComponent(route), options);
+        response = await fetch(url, options);
     } catch {
         throw new Error('Cannot connect to the PHP server.');
     }
+
     let result;
-    try { result = await response.json(); }
-    catch { throw new Error('Server did not return JSON. Open this page through the PHP server.'); }
+
+    try {
+        result = await response.json();
+    } catch {
+        throw new Error('Server did not return JSON. Open this page through the PHP server.');
+    }
+
     if (!response.ok || !result.success) {
         const error = new Error(result.message || 'Request failed.');
         error.status = response.status;
         throw error;
     }
+
     return result;
 }
 
