@@ -58,7 +58,7 @@ if (authLoginForm) {
 
         try {
 
-            const response = await fetch("../public/?route=auth%2Flogin", {
+            const response = await fetch("../?route=auth%2Flogin", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

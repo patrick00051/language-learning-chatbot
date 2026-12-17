@@ -168,20 +168,32 @@ final class User
 
     // ===================== ADMIN: UPDATE =====================
 
-    public function update(
-        int $id,
-        string $name,
-        string $email,
-        string $role
-    ): void {
-        $stmt = $this->db()->prepare(
-            'UPDATE users
-             SET name = ?, email = ?, role = ?
-             WHERE id = ?'
-        );
+    
+public function update(
+    int $id,
+    string $name,
+    string $email,
+    string $role,
+    string $preferredLanguage,
+    string $learningGoal
+): void {
+    $stmt = $this->db()->prepare(
+        'UPDATE users
+         SET name = ?, email = ?, role = ?,
+             preferred_language = ?, learning_goal = ?
+         WHERE id = ?'
+    );
 
-        $stmt->execute([$name, $email, $role, $id]);
-    }
+    $stmt->execute([
+        $name,
+        $email,
+        $role,
+        $preferredLanguage,
+        $learningGoal,
+        $id
+    ]);
+}
+
 
     public function updateRole(int $id, string $role): void
     {
