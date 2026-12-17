@@ -96,24 +96,30 @@ final class AnalyticsService
 
         // ===================== RECENT ACTIVITY =====================
 
-        $stmt = $this->db->query("
-            SELECT activity_text
-            FROM (
-                SELECT
-                    created_at AS activity_time,
-                    CONCAT('New user registered: ', name) AS activity_text
-                FROM users
+       $stmt = $this->db->query("
+    SELECT activity_text
+    FROM (
+        SELECT
+            created_at AS activity_time,
+            CONCAT(
+                'New user registered: ',
+                CONVERT(name USING utf8mb4) COLLATE utf8mb4_unicode_ci
+            ) AS activity_text
+        FROM users
 
-                UNION ALL
+        UNION ALL
 
-                SELECT
-                    created_at AS activity_time,
-                    CONCAT('New conversation created: ', title) AS activity_text
-                FROM conversations
-            ) AS activities
-            ORDER BY activity_time DESC
-            LIMIT 10
-        ");
+        SELECT
+            created_at AS activity_time,
+            CONCAT(
+                'New conversation created: ',
+                CONVERT(title USING utf8mb4) COLLATE utf8mb4_unicode_ci
+            ) AS activity_text
+        FROM conversations
+    ) AS activities
+    ORDER BY activity_time DESC
+    LIMIT 10
+");
 
         $activity = array_column(
             $stmt->fetchAll(),
