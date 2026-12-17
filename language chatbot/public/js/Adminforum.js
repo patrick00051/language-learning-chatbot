@@ -1,6 +1,31 @@
 // ===== PAGE SETUP =====
-requireRole(["admin"]);
-buildShell("admin/forum.html", "Forum management");
+const currentUser = requireRole(["admin"]);
+
+// Show who is logged in
+const who = document.getElementById("who");
+
+if (who && currentUser) {
+  who.textContent = currentUser.name;
+}
+
+// Log out
+const logoutButton = document.getElementById("logout");
+
+if (logoutButton) {
+  logoutButton.addEventListener("click", function (event) {
+    event.preventDefault();
+    logout();
+  });
+}
+
+// Open and close the sidebar
+const menuButton = document.getElementById("menu");
+
+if (menuButton) {
+  menuButton.addEventListener("click", function () {
+    document.getElementById("side").classList.toggle("open");
+  });
+};
 
 // Short helper: $("#id") finds an element
 const $ = (selector) => document.querySelector(selector);

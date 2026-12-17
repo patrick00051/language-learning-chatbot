@@ -3,9 +3,9 @@
 // ===== SETTINGS =====
 const ROOT = document.body.dataset.root || "";
 const LOGIN_PAGE = "Shome/login.html";
-const DEV_MODE = true;
+const DEV_MODE = false;
 
-// Fake users used only in DEV_MODE
+
 const DEV_USERS = {
     student: { id: 1, name: "Sara Ahmed", role: "student" },
     tutor:   { id: 2, name: "Omar Hassan", role: "tutor" },
@@ -113,3 +113,40 @@ if (signupForm) {
         }
     });
 }
+
+// ===== LOGIN - PHP BACKEND =====
+const loginForm = document.getElementById("login-form");
+
+if (loginForm) {
+    loginForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const email = document.getElementById("login-email").value.trim().toLowerCase();
+        const password = document.getElementById("login-password").value;
+        const message = document.getElementById("login-message");
+
+        try {
+            setBusy(loginForm, true);
+
+            const result = await apiRequest("auth/login", "POST", {
+                email: email,
+                password: password
+            });
+
+            showMessage(
+                message,
+                result.message || "Login successful!",
+                "success"
+            );
+
+            // Keep the returned user information for frontend display.
+            localStorage.setItem("user", JSON.stringify(result.data.user));
+
+        } catch (error) {
+            showMessage(message, error.message, "error");
+        } finally {
+            setBusy(loginForm, false);
+        }
+    });
+}
+
