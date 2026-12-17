@@ -20,7 +20,7 @@ final class Database
             };
             $host = $get('DB_HOST', '127.0.0.1');
             $port = $get('DB_PORT', '3306');
-            $name = $get('DB_NAME', 'language_learning_platform');
+            $name = $get('DB_NAME', 'language_learning');
             $user = $get('DB_USER', 'root');
             $password = $get('DB_PASSWORD', '');
             self::$connection = new PDO(
