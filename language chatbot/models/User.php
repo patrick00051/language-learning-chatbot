@@ -49,6 +49,22 @@ final class User
     }
 
     // ===================== PROFILE =====================
+    // ===================== FORUM: ACTIVE MEMBERS =====================
+
+public function activeMembers(): array
+{
+    $stmt = $this->db()->prepare(
+        "SELECT id, name, role
+         FROM users
+         WHERE status = 'active'
+         AND role IN ('student', 'tutor')
+         ORDER BY name ASC"
+    );
+
+    $stmt->execute();
+
+    return $stmt->fetchAll();
+}
 
     public function updateProfile(
         int $id,
