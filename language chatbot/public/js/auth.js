@@ -1,47 +1,115 @@
+'use strict';
+
 // ===== SETTINGS =====
-const ROOT = document.body.dataset.root || "";   // path prefix back to the site root
-const LOGIN_PAGE = "Shome/login.html";                  // your teammate's login file
-const DEV_MODE = true;                           // true = no login needed. Set to false when the real login is ready.
+const ROOT = document.body.dataset.root || "";
+const LOGIN_PAGE = "Shome/login.html";
+const DEV_MODE = true;
 
 // Fake users used only in DEV_MODE
 const DEV_USERS = {
-  student: { id: 1, name: "Sara Ahmed", role: "student" },
-  tutor:   { id: 2, name: "Omar Hassan", role: "tutor" },
-  admin:   { id: 3, name: "Admin User", role: "admin" }
+    student: { id: 1, name: "Sara Ahmed", role: "student" },
+    tutor:   { id: 2, name: "Omar Hassan", role: "tutor" },
+    admin:   { id: 3, name: "Admin User", role: "admin" }
 };
+
+// ===== MESSAGES =====
+function showMessage(element, message, type) {
+    if (!element) return;
+
+    element.textContent = message;
+    element.className = "form-message " + type;
+}
 
 // ===== USER =====
 function getUser() {
-  try {
-    return JSON.parse(localStorage.getItem("user"));
-  } catch {
-    return null;
-  }
+    try {
+        return JSON.parse(localStorage.getItem("user"));
+    } catch {
+        return null;
+    }
 }
 
 function logout() {
-  localStorage.removeItem("user");
-  if (DEV_MODE) {
-    location.reload();
-  } else {
-    location.href = ROOT + LOGIN_PAGE;
-  }
+    localStorage.removeItem("user");
+
+    if (DEV_MODE) {
+        location.reload();
+    } else {
+        location.href = ROOT + LOGIN_PAGE;
+    }
 }
 
-// Call at the top of each page, e.g. requireRole(["student", "tutor"])
-// Returns the user, or null if they were sent to the login page.
 function requireRole(allowedRoles) {
-  let user = getUser();
-  const allowed = user && allowedRoles.includes(user.role);
+    let user = getUser();
+    const allowed = user && allowedRoles.includes(user.role);
 
-  if (allowed) return user;
+    if (allowed) return user;
 
-  if (DEV_MODE) {
-    user = DEV_USERS[allowedRoles[0]];
-    localStorage.setItem("user", JSON.stringify(user));
-    return user;
-  }
+    if (DEV_MODE) {
+        user = DEV_USERS[allowedRoles[0]];
+        localStorage.setItem("user", JSON.stringify(user));
+        return user;
+    }
 
-  location.href = ROOT + LOGIN_PAGE;
-  return null;
+    location.href = ROOT + LOGIN_PAGE;
+    return null;
+}
+
+// ===== SIGN UP - PHP BACKEND =====
+const signupForm = document.getElementById("signup-form");
+
+if (signupForm) {
+    signupForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const name = document.getElementById("signup-name").value.trim();
+        const email = document.getElementById("signup-email").value.trim().toLowerCase();
+        const password = document.getElementById("signup-password").value;
+        const confirmPassword = document.getElementById("confirm-password").value;
+        const role = document.getElementById("signup-role").value;
+        const message = document.getElementById("signup-message");
+
+        if (!name || !email || !password || !confirmPassword) {
+            showMessage(message, "Please complete all required fields.", "error");
+            return;
+        }
+
+        if (password.length < 6) {
+            showMessage(message, "Password must contain at least 6 characters.", "error");
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            showMessage(message, "Passwords do not match.", "error");
+            return;
+        }
+
+        try {
+            setBusy(signupForm, true);
+
+            const result = await apiRequest("auth/signup", "POST", {
+    name: name,
+    email: email,
+    password: password,
+    confirmPassword: confirmPassword,
+    role: role
+});
+            showMessage(
+                message,
+                result.message || "Account created successfully!",
+                "success"
+            );
+
+            setTimeout(function () {
+                window.location.href = role === "tutor"
+                    ? "../tutor/index.html"
+                    : "../student/dashboard.html";
+            }, 1200);
+
+        } catch (error) {
+            showMessage(message, error.message, "error");
+        } finally {
+            setBusy(signupForm, false);
+        }
+    });
 }
