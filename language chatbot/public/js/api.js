@@ -1,5 +1,5 @@
 // ===== API HELPER (load after auth.js, before the page script) =====
-const API_BASE = window.API_BASE || (location.pathname.split("/public/")[0] + "/api");
+const API_BASE = "http://localhost/language-learning-chatbot/language%20chatbot/public/";
 
 // api("/admin/users")                                  -> GET
 // api("/admin/users", { method: "POST", body: {...} }) -> POST with JSON
@@ -14,7 +14,8 @@ async function api(path, options = {}) {
 
   let response;
   try {
-    response = await fetch(API_BASE + path, request);
+    const route = path.replace(/^\/+/, "");
+response = await fetch(API_BASE + "?route=" + encodeURIComponent(route), request);
   } catch (e) {
     throw new Error("Cannot reach the server. Is Apache running?");
   }
