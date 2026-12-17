@@ -89,7 +89,7 @@ if (authLoginForm) {
     window.location.href = "../admin/Admindashboard.html";
 } 
 else if (user.role === "student") {
-    window.location.href = "../student/StudentDashboard.html";
+    window.location.href = "../student/dashboard.html";
 } 
 else if (user.role === "tutor") {
     window.location.href = "../tutor/TutorDashboard.html";

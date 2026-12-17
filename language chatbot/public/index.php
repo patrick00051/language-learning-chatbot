@@ -30,6 +30,7 @@ require_once $root . '/models/Chatbot.php';
 require_once $root . '/models/Correction.php';
 
 require_once $root . '/services/AnalyticsService.php';
+require_once $root . '/services/AIservices.php';
 // ===================== CONTROLLERS =====================
 
 require_once $root . '/controllers/AuthController.php';

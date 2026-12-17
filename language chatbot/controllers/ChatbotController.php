@@ -3,20 +3,22 @@ declare(strict_types=1);
 
 final class ChatbotController
 {
-    private function currentStudent(): int
-    {
-        $userId = requireAuth();
+    
+private function currentStudent(): array
+{
+    $userId = requireAuth();
 
-        $user = (new User())->findById($userId);
+    $user = (new User())->findById($userId);
 
-        if (!$user || ($user['status'] ?? '') !== 'active') {
-            errorResponse(403, 'Your account is inactive or unavailable.');
-        }
-
-        requireRole($user['role'], ['student']);
-
-        return $userId;
+    if (!$user || ($user['status'] ?? '') !== 'active') {
+        errorResponse(403, 'Your account is inactive or unavailable.');
     }
+
+    requireRole($user['role'], ['student']);
+
+    return $user;
+}
+
 
     private function readId(mixed $value): int
     {
@@ -45,7 +47,8 @@ final class ChatbotController
      */
     public function conversations(): never
     {
-        $userId = $this->currentStudent();
+        $user = $this->currentStudent();
+$userId = (int) $user['id'];
 
         $conversations = (new Conversation())->all($userId);
 
@@ -59,7 +62,8 @@ final class ChatbotController
      */
     public function createConversation(): never
     {
-        $userId = $this->currentStudent();
+        $user = $this->currentStudent();
+$userId = (int) $user['id'];
 
         $input = readJsonBody();
         $title = trim($input['title'] ?? 'New Conversation');
@@ -82,7 +86,8 @@ final class ChatbotController
      */
     public function messages(): never
     {
-        $userId = $this->currentStudent();
+        $user = $this->currentStudent();
+$userId = (int) $user['id'];
 
         $conversationId = $this->readId($_GET['id'] ?? null);
 
@@ -99,56 +104,94 @@ final class ChatbotController
      * POST /api/chatbot/messages?id=1
      * JSON body: { "content": "Hello" }
      */
-    public function send(): never
-    {
-        $userId = $this->currentStudent();
+  
+public function send(): never
+{
+    $user = $this->currentStudent();
+    $userId = (int) $user['id'];
 
-        $conversationId = $this->readId($_GET['id'] ?? null);
+    $conversationId = $this->readId($_GET['id'] ?? null);
 
-        $this->getConversation($conversationId, $userId);
+    $this->getConversation($conversationId, $userId);
 
-        $input = readJsonBody();
+    $input = readJsonBody();
+    $content = $input['content'] ?? '';
 
-        $content = $input['content'] ?? '';
-
-        if (!is_string($content)) {
-            errorResponse(422, 'Message must be text.');
-        }
-
-        $content = trim($content);
-
-        if ($content === '' || mb_strlen($content, 'UTF-8') > 5000) {
-            errorResponse(422, 'Message is required and must not exceed 5000 characters.');
-        }
-
-        // Save the student's message.
-        $messages = new Message();
-
-        $messageId = $messages->create(
-            $conversationId,
-            'user',
-            $content
-        );
-
-        // AI integration will generate and save the assistant reply here.
-        // The student message is saved, but no fake AI reply is returned.
-
-        successResponse(
-            'Your message was saved. AI response integration is pending.',
-            [
-                'message' => $messages->find($messageId),
-                'assistant_reply' => null
-            ],
-            201
-        );
+    if (!is_string($content)) {
+        errorResponse(422, 'Message must be text.');
     }
+
+    $content = trim($content);
+
+    if ($content === '' || mb_strlen($content, 'UTF-8') > 5000) {
+        errorResponse(422, 'Message is required and must not exceed 5000 characters.');
+    }
+
+    $messages = new Message();
+
+    // Save the student's message.
+    $messageId = $messages->create(
+        $conversationId,
+        'user',
+        $content
+    );
+
+    try {
+        // Load conversation history.
+        $history = $messages->forConversation($conversationId);
+
+        // Keep only the fields needed by the AI.
+        $aiMessages = [];
+
+        foreach ($history as $message) {
+            $aiMessages[] = [
+                'role' => $message['role'],
+                'content' => $message['content']
+            ];
+        }
+
+        // Get the student's preferred language.
+        $targetLanguage = $user['preferred_language'] ?? '';
+
+        if (!is_string($targetLanguage) || trim($targetLanguage) === '') {
+            throw new RuntimeException('Please select your preferred learning language.');
+        }
+
+        // Generate the AI response.
+        $aiService = new AIService();
+
+        $reply = $aiService->generateReply(
+            $aiMessages,
+            $targetLanguage
+        );
+
+        // Save the assistant response.
+        $assistantId = $messages->create(
+            $conversationId,
+            'assistant',
+            $reply
+        );
+
+        successResponse('Message sent successfully.', [
+            'message' => $messages->find($messageId),
+            'assistant_reply' => $messages->find($assistantId)
+        ], 201);
+
+    } catch (Throwable $e) {
+        error_log('Chatbot AI error: ' . $e->getMessage());
+
+        errorResponse(500, 'Your message was saved, but the AI could not generate a response. Please try again.');
+    }
+}
+
 
     /**
      * PUT /api/chatbot/conversations/rename?id=1
      */
     public function renameConversation(): never
     {
-        $userId = $this->currentStudent();
+        $user = $this->currentStudent();
+$userId = (int) $user['id'];
 
         $id = $this->readId($_GET['id'] ?? null);
 
@@ -177,7 +220,8 @@ final class ChatbotController
      */
     public function deleteConversation(): never
     {
-        $userId = $this->currentStudent();
+        $user = $this->currentStudent();
+$userId = (int) $user['id'];
 
         $id = $this->readId($_GET['id'] ?? null);
 
