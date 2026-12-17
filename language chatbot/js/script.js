@@ -57,14 +57,15 @@ function setCurrentUser(user) {
 }
 
 
+
 // ================================
-// 2. SIGN UP
+// 2. SIGN UP - CONNECTED TO PHP BACKEND
 // ================================
 
 const signupForm = document.getElementById("signup-form");
 
 if (signupForm) {
-    signupForm.addEventListener("submit", function (event) {
+    signupForm.addEventListener("submit", async function (event) {
         event.preventDefault();
 
         const name = document.getElementById("signup-name").value.trim();
@@ -72,8 +73,8 @@ if (signupForm) {
         const password = document.getElementById("signup-password").value;
         const confirmPassword = document.getElementById("confirm-password").value;
         const role = document.getElementById("signup-role").value;
-
         const message = document.getElementById("signup-message");
+        const submitButton = signupForm.querySelector('button[type="submit"]');
 
         if (!name || !email || !password || !confirmPassword) {
             showMessage(message, "Please complete all required fields.", "error");
@@ -90,44 +91,62 @@ if (signupForm) {
             return;
         }
 
-        const users = getUsers();
+        try {
+            submitButton.disabled = true;
+            submitButton.textContent = "Creating Account...";
 
-        const existingUser = getAllUsers().find(function (user) {
-    return user.email === email;
-});
+            const apiUrl = new URL(const apiUrl = new URL("../index.php", window.location.href););
+            apiUrl.searchParams.set("route", "auth/signup");
 
-        if (existingUser) {
-            showMessage(message, "An account with this email already exists.", "error");
-            return;
+            const response = await fetch(apiUrl, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-LinguaFlow-Request": "1"
+                },
+                body: JSON.stringify({
+                    name: name,
+                    email: email,
+                    password: password,
+                    role: role
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                showMessage(
+                    message,
+                    result.message || "Unable to create your account.",
+                    "error"
+                );
+                return;
+            }
+
+            showMessage(
+                message,
+                "Account created successfully! Redirecting...",
+                "success"
+            );
+
+            setTimeout(function () {
+                window.location.href = getHomePage(role);
+            }, 1200);
+
+        } catch (error) {
+            showMessage(
+                message,
+                "Unable to connect to the server. Please try again.",
+                "error"
+            );
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Create Account";
         }
-
-        const newUser = {
-            name: name,
-            email: email,
-            password: password,
-            role: role,
-            preferredLanguage: "English",
-            learningGoal: "Conversation"
-        };
-
-        users.push(newUser);
-
-        localStorage.setItem("linguaflow_users", JSON.stringify(users));
-
-        // Automatically log in the newly registered demo account.
-        setCurrentUser(newUser);
-
-        showMessage(
-            message,
-            "Account created successfully! Redirecting to your profile...",
-            "success"
-        );
-
-        setTimeout(function () {
-            window.location.href = "../home/profile.html";
-        }, 1200);
     });
 }
+
 
 
 // ================================
