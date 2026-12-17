@@ -86,11 +86,14 @@ if (authLoginForm) {
 
             // Redirect according to role.
             if (user.role === "admin") {
-                window.location.href = "../admin/Admindashboard.html";
-            } else {
-                window.location.href = "../home/Home.html";
-            }
-
+    window.location.href = "../admin/Admindashboard.html";
+} 
+else if (user.role === "student") {
+    window.location.href = "../student/StudentDashboard.html";
+} 
+else if (user.role === "tutor") {
+    window.location.href = "../tutor/TutorDashboard.html";
+}
         } catch (error) {
 
             message.textContent = error.message;
