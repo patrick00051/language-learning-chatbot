@@ -6,7 +6,8 @@ if ($uri === '/index.php') {
     require dirname(__DIR__).'/language chatbot/public/index.php';
     exit;
 }
-if (preg_match('~^/frontend/(Home|Login|Signup|Profile|TutorDashboard|TutorResources|TutorStudents|TutorForum)\.html$~D',$uri)) {
+if (preg_match('~^/tutor/(index|studentsList|resources|forum)\.html$~D', $uri)
+    || preg_match('~^/frontend/(Home|Login|Signup|Profile|TutorDashboard|TutorResources|TutorStudents|TutorForum)\.html$~D',$uri)) {
     $html=file_get_contents(dirname(__DIR__).'/language chatbot/public'.$uri);
     echo str_replace(['<body', '<option value="student">Student</option>'], ['<body data-preview="true"', ''], $html);
     exit;

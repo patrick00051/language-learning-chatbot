@@ -15,11 +15,18 @@ function mountTutorNavigation(page) {
   const side = document.createElement('aside');
   side.id = 'side';
   side.innerHTML = '<h2>LinguaChat</h2>';
-  for (const label of ['Dashboard', 'Students', 'Resources', 'Forum', 'Analytics', 'Profile']) {
+  const pages = {
+    Dashboard: '../tutor/index.html',
+    Students: '../tutor/studentsList.html',
+    Resources: '../tutor/resources.html',
+    Forum: '../tutor/forum.html',
+    Analytics: '../tutor/tutor-analytics.html',
+    Profile: '../frontend/Profile.html'
+  };
+  for (const [label, href] of Object.entries(pages)) {
     if (label === 'Analytics' && document.body.hasAttribute('data-preview')) continue;
     const link = document.createElement('a');
-    link.href = label === 'Analytics' ? '../tutor/tutor-analytics.html'
-      : '../frontend/' + (label === 'Profile' ? '' : 'Tutor') + label + '.html';
+    link.href = href;
     link.textContent = label;
     if (page === label) {
       link.className = 'on';

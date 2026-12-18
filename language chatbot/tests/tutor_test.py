@@ -39,7 +39,8 @@ def run(browser):
         check(other.request.get(API + "tutor/update"), 405)
         for name, selector in [("Dashboard", ".tutor-stat strong"), ("Students", "#student-empty"),
                                ("Forum", "#forum-empty"), ("Resources", "#resource-empty")]:
-            page.goto(BASE + "/frontend/Tutor" + name + ".html")
+            path = {"Dashboard": "index", "Students": "studentsList"}.get(name, name.lower())
+            page.goto(BASE + "/tutor/" + path + ".html")
             if name == "Dashboard":
                 expect(page.locator(selector)).to_have_text(["0"] * 4)
             else:
