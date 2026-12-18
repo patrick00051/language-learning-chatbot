@@ -1,5 +1,5 @@
 // Documents page (SR-U1 to SR-U3), using resources stored in the backend database.
-const API_BASE = "../../backend/api";
+const API_BASE = "../routes/api.php";
 const LANGS = { en: ["English", "var(--en)"], fr: ["French", "var(--fr)"], de: ["German", "var(--de)"], es: ["Spanish", "var(--es)"], ar: ["Arabic", "var(--ar)"] };
 const CATS = ["Grammar", "Vocabulary", "Worksheets", "Study Notes"];
 const $ = id => document.getElementById(id);

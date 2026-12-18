@@ -1,5 +1,5 @@
 // Quiz page (SR-Q1 to SR-Q5). Questions and grading are handled by the backend.
-const API_BASE = "../../backend/api";
+const API_BASE = "../routes/api.php";
 const NAMES = { en: "English", fr: "French", de: "German", es: "Spanish", ar: "Arabic" };
 const NATIVE = { en: "English", fr: "Français", de: "Deutsch", es: "Español", ar: "العربية" };
 const LEVELS = ["Beginner", "Intermediate", "Advanced"];

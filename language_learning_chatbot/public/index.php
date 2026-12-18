@@ -11,6 +11,9 @@ $root = dirname(__DIR__);
 // ===================== CONFIGURATION =====================
 
 require_once $root . '/config/database.php';
+require_once $root . '/config/ai.php';
+require_once $root . '/config/settings.php';
+require_once $root . '/config/Database.php';
 
 // ===================== UTILITIES =====================
 
@@ -22,6 +25,7 @@ require_once $root . '/utils/helpers.php';
 require_once $root . '/middleware/authMiddleware.php';
 require_once $root . '/middleware/roleMiddleware.php';
 require_once $root . '/middleware/validationMiddleware.php';
+require_once $root . '/middleware/Auth.php';
 
 // ===================== MODELS =====================
 
@@ -36,6 +40,11 @@ require_once $root . '/models/ChatbotSettings.php';
 require_once $root . '/models/AdminAnalytics.php';
 require_once $root . '/models/TutorAnalytics.php';
 require_once $root . '/models/ForumModeration.php';
+require_once $root . '/models/Language.php';
+require_once $root . '/models/AiQuiz.php';
+require_once $root . '/models/LearningPath.php';
+require_once $root . '/models/QuizResult.php';
+require_once $root . '/models/Resource.php';
 
 // ===================== SERVICES =====================
 
@@ -49,6 +58,10 @@ require_once $root . '/controllers/ProfileController.php';
 require_once $root . '/controllers/AdminController.php';
 require_once $root . '/controllers/DiscussionController.php';
 require_once $root . '/controllers/ChatbotController.php';
+require_once $root . '/controllers/AiQuizController.php';
+require_once $root . '/controllers/DashboardController.php';
+require_once $root . '/controllers/LanguageController.php';
+require_once $root . '/controllers/QuizController.php';
 
 require_once $root . '/controllers/ChatbotSettingsController.php';
 require_once $root . '/controllers/AdminAnalyticsController.php';
@@ -82,7 +95,8 @@ try {
         require $root . '/routes/chatbot-settings.php',
         require $root . '/routes/admin-analytics.php',
         require $root . '/routes/tutor-analytics.php',
-        require $root . '/routes/admin-forum-management.php'
+        require $root . '/routes/admin-forum-management.php',
+        require $root . '/routes/api.php'
     );
 
     // Check whether the route exists.
