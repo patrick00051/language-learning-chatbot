@@ -1,9 +1,9 @@
 -- =====================================================
 -- DASHBOARD FEATURES DATABASE
--- Database: language_learning_platform
+-- Run after users.sql in the same database.
 -- =====================================================
 
-USE language_learning_platform;
+-- Select the application database before running this script.
 
 
 -- =====================================================
@@ -11,9 +11,10 @@ USE language_learning_platform;
 -- Required for Forum Management
 -- =====================================================
 
-ALTER TABLE users
-ADD COLUMN status ENUM('active', 'inactive')
-NOT NULL DEFAULT 'active';
+SET @ddl = IF(EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='users' AND column_name='status'), 'SELECT 1', 'ALTER TABLE users ADD COLUMN status ENUM(''active'',''inactive'') NOT NULL DEFAULT ''active''');
+PREPARE tutor_stmt FROM @ddl;
+EXECUTE tutor_stmt;
+DEALLOCATE PREPARE tutor_stmt;
 
 
 -- =====================================================

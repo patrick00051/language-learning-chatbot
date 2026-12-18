@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../config/ai.php';
+require_once __DIR__ . '/../config/AI.php';
 
 final class AIService
 {

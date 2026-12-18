@@ -20,7 +20,7 @@ final class TutorAnalytics
                 u.name,
                 u.email,
                 COALESCE(sp.language, u.preferred_language) AS language,
-                sp.proficiency_level AS level,
+                COALESCE(sp.proficiency_level, ts.level) AS level,
                 sp.weak_area
              FROM tutor_students ts
              INNER JOIN users u ON u.id = ts.student_id
@@ -118,23 +118,17 @@ final class TutorAnalytics
     {
         $stmt = $this->db()->prepare(
             "SELECT
-                sp.proficiency_level,
-                COUNT(DISTINCT sp.student_id) AS student_count
-             FROM student_progress sp
-             INNER JOIN tutor_students ts
-                ON ts.student_id = sp.student_id
-             INNER JOIN users u
-                ON u.id = ts.student_id
-             WHERE ts.tutor_id = ?
-               AND u.role = 'student'
-               AND sp.id = (
-                    SELECT sp2.id
-                    FROM student_progress sp2
-                    WHERE sp2.student_id = sp.student_id
-                    ORDER BY sp2.updated_at DESC, sp2.id DESC
-                    LIMIT 1
-               )
-             GROUP BY sp.proficiency_level"
+                COALESCE(sp.proficiency_level, ts.level) AS proficiency_level,
+                COUNT(DISTINCT ts.student_id) AS student_count
+             FROM tutor_students ts
+             INNER JOIN users u ON u.id = ts.student_id
+             LEFT JOIN student_progress sp ON sp.id = (
+                 SELECT sp2.id FROM student_progress sp2
+                 WHERE sp2.student_id = ts.student_id
+                 ORDER BY sp2.updated_at DESC, sp2.id DESC LIMIT 1
+             )
+             WHERE ts.tutor_id = ? AND u.role = 'student'
+             GROUP BY COALESCE(sp.proficiency_level, ts.level)"
         );
 
         $stmt->execute([$tutorId]);
@@ -219,7 +213,7 @@ final class TutorAnalytics
                 u.id AS student_id,
                 u.name AS student_name,
                 COALESCE(sp.language, u.preferred_language) AS language,
-                sp.proficiency_level AS level,
+                COALESCE(sp.proficiency_level, ts.level) AS level,
                 sp.weak_area,
 
                 (

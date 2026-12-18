@@ -77,7 +77,7 @@ document.addEventListener('click', async function (event) {
         await apiRequest('auth/logout', 'POST');
 
         localStorage.removeItem('user');
-        window.location.href = '../frontend/login.html';
+        window.location.href = '../frontend/Login.html';
 
     } catch (error) {
         console.error('Logout failed:', error);

@@ -23,37 +23,42 @@ require_once $root . '/middleware/authMiddleware.php';
 require_once $root . '/middleware/roleMiddleware.php';
 require_once $root . '/middleware/validationMiddleware.php';
 
-// ===================== MODELS =====================
-
+// The local tutor preview uses the same account and tutor routes.
+$preview = PHP_SAPI === 'cli-server' && getenv('TUTOR_PREVIEW') === '1';
 require_once $root . '/models/User.php';
-require_once $root . '/models/ForumRoom.php';
-require_once $root . '/models/ForumMessage.php';
-require_once $root . '/models/ForumReport.php';
-require_once $root . '/models/Chatbot.php';
-require_once $root . '/models/Correction.php';
-
-require_once $root . '/models/ChatbotSettings.php';
-require_once $root . '/models/AdminAnalytics.php';
-require_once $root . '/models/TutorAnalytics.php';
-require_once $root . '/models/ForumModeration.php';
-
-// ===================== SERVICES =====================
-
-require_once $root . '/services/AnalyticsService.php';
-require_once $root . '/services/AIservices.php';
-
-// ===================== CONTROLLERS =====================
-
 require_once $root . '/controllers/AuthController.php';
 require_once $root . '/controllers/ProfileController.php';
-require_once $root . '/controllers/AdminController.php';
-require_once $root . '/controllers/DiscussionController.php';
-require_once $root . '/controllers/ChatbotController.php';
 
-require_once $root . '/controllers/ChatbotSettingsController.php';
-require_once $root . '/controllers/AdminAnalyticsController.php';
-require_once $root . '/controllers/TutorAnalyticsController.php';
-require_once $root . '/controllers/AdminForumController.php';
+if (!$preview) {
+    // ===================== MODELS =====================
+
+    require_once $root . '/models/forumRoom.php';
+    require_once $root . '/models/forumMessage.php';
+    require_once $root . '/models/forumReport.php';
+    require_once $root . '/models/Chatbot.php';
+    require_once $root . '/models/Correction.php';
+
+    require_once $root . '/models/ChatbotSettings.php';
+    require_once $root . '/models/AdminAnalytics.php';
+    require_once $root . '/models/TutorAnalytics.php';
+    require_once $root . '/models/ForumModeration.php';
+
+    // ===================== SERVICES =====================
+
+    require_once $root . '/services/AnalyticsService.php';
+    require_once $root . '/services/AIservices.php';
+
+    // ===================== CONTROLLERS =====================
+
+    require_once $root . '/controllers/AdminController.php';
+    require_once $root . '/controllers/DiscussionController.php';
+    require_once $root . '/controllers/ChatbotController.php';
+
+    require_once $root . '/controllers/ChatbotSettingsController.php';
+    require_once $root . '/controllers/AdminAnalyticsController.php';
+    require_once $root . '/controllers/TutorAnalyticsController.php';
+    require_once $root . '/controllers/AdminForumController.php';
+}
 
 // ===================== ROUTING =====================
 
@@ -74,13 +79,17 @@ try {
     }
 
     // Load and combine all route files.
-    $routes = array_merge(
+    $routes = $preview ? array_merge(
+        require $root . '/routes/auth.php',
+        require $root . '/routes/tutor.php'
+    ) : array_merge(
         require $root . '/routes/auth.php',
         require $root . '/routes/AdminRoutes.php',
         require $root . '/routes/forum.php',
         require $root . '/routes/chatbot.php',
         require $root . '/routes/chatbot-settings.php',
         require $root . '/routes/admin-analytics.php',
+        require $root . '/routes/tutor.php',
         require $root . '/routes/tutor-analytics.php',
         require $root . '/routes/admin-forum-management.php'
     );

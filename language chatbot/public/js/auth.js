@@ -1,8 +1,7 @@
 'use strict';
 
 // ===== SETTINGS =====
-const ROOT = document.body.dataset.root || "";
-const LOGIN_PAGE = "Shome/login.html";
+const LOGIN_PAGE = "../frontend/Login.html";
 const DEV_MODE = false;
 
 // Development users (kept from Amir's version)
@@ -108,7 +107,7 @@ async function logout() {
         if (DEV_MODE) {
             location.reload();
         } else {
-            location.href = ROOT + LOGIN_PAGE;
+            location.href = LOGIN_PAGE;
         }
     }
 }
@@ -130,7 +129,7 @@ function requireRole(allowedRoles) {
         }
     }
 
-    location.href = ROOT + LOGIN_PAGE;
+    location.href = LOGIN_PAGE;
     return null;
 }
 
@@ -139,7 +138,7 @@ function getDashboardPage(role) {
     const pages = {
         admin: "../admin/Admindashboard.html",
         student: "../student/dashboard.html",
-        tutor: "../tutor/TutorDashboard.html"
+        tutor: "../frontend/TutorDashboard.html"
     };
 
     return pages[role] || LOGIN_PAGE;
@@ -186,6 +185,7 @@ if (signupForm) {
                 role: role
             });
 
+            if (result.data?.user) localStorage.setItem("user", JSON.stringify(result.data.user));
             showMessage(
                 message,
                 result.message || "Account created successfully!",
@@ -194,7 +194,7 @@ if (signupForm) {
 
             setTimeout(function () {
                 window.location.href = role === "tutor"
-                    ? "../tutor/index.html"
+                    ? "../frontend/TutorDashboard.html"
                     : "../student/dashboard.html";
             }, 1200);
 

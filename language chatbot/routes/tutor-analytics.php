@@ -15,6 +15,7 @@ return [
                 errorResponse(401, 'User account not found.');
             }
 
+            if (($user['status'] ?? 'active') !== 'active') errorResponse(403, 'Account inactive.');
             requireRole($user['role'], ['tutor']);
 
             $controller->show($userId);

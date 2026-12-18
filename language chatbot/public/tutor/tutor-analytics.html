@@ -16,20 +16,20 @@
     <!-- ===== TUTOR SIDEBAR (same as the other tutor pages + Analytics) ===== -->
     <aside id="side">
       <h2>LinguaChat</h2>
-      <a href="../tutor/index.html">Dashboard</a>
-      <a href="../tutor/studentsList.html">Students</a>
-      <a href="../tutor/resources.html">Resources</a>
-      <a href="../tutor/forum.html">Forum</a>
+      <a href="../frontend/TutorDashboard.html">Dashboard</a>
+      <a href="../frontend/TutorStudents.html">Students</a>
+      <a href="../frontend/TutorResources.html">Resources</a>
+      <a href="../frontend/TutorForum.html">Forum</a>
       <a href="../tutor/tutor-analytics.html" class="on">Analytics</a>
-      <a href="../home/profile.html" class="out">Profile</a>
-      <a href="../home/Home.html" class="out" id="logout">Log out</a>
+      <a href="../frontend/Profile.html" class="out">Profile</a>
+      <a href="../frontend/Home.html" class="out" id="logout">Log out</a>
     </aside>
     <!-- ===== END SIDEBAR ===== -->
 
     <main class="analytics-page">
       <div class="top">
         <div>
-          <button id="menu" aria-label="Menu">&#9776;</button>
+          <button id="menu" aria-controls="side" aria-expanded="false" aria-label="Menu">&#9776;</button>
         </div>
         <span class="who" id="who"></span>
       </div>
@@ -50,7 +50,7 @@
               <option value="All">All Languages</option>
               <option>English</option>
               <option>French</option>
-              <option>German</option>
+              <option>German</option><option>Spanish</option><option>Arabic</option>
             </select>
           </div>
         </div>

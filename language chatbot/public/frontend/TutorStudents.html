@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Students List | LinguaFlow</title>
+    <link rel="stylesheet" href="../css/tutor/tutorBase.css" />
+    <link rel="stylesheet" href="../css/tutor/TutorStudents.css" />
+  </head>
+  <body>
+    <nav class="navbar">
+      <a class="logo" href="TutorDashboard.html">LinguaFlow<span>.</span></a>
+      <div class="nav-links">
+        <a href="TutorDashboard.html">Dashboard</a
+        ><a href="TutorStudents.html">Students</a
+        ><a href="TutorResources.html">Resources</a
+        ><a href="TutorForum.html">Forum</a>
+      <a href="../tutor/tutor-analytics.html">Analytics</a>
+      <a href="Profile.html">Profile</a></div>
+    </nav>
+    <main class="students-page">
+      <div class="students-container">
+        <div class="students-heading">
+          <div>
+            <p class="students-label">TUTOR AREA / STUDENTS</p>
+            <h1>My Students</h1>
+            <p>View students and follow their learning progress.</p>
+          </div>
+          <span class="students-count">Loading…</span>
+        </div>
+        <section class="students-card">
+          <div class="students-card-header">
+            <div>
+              <h2>Students List</h2>
+              <p>Students learning your languages</p>
+            </div>
+            <div class="students-filters">
+              <input
+                id="student-search"
+                type="search"
+                placeholder="Search students..."
+              /><select id="student-language">
+                <option value="All">All Languages</option>
+                <option>English</option>
+                <option>French</option>
+                <option>German</option><option>Spanish</option><option>Arabic</option>
+              </select>
+            </div>
+          </div>
+          <div class="students-table-scroll">
+            <table class="students-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Language</th>
+                  <th>Level</th>
+                  <th>Progress</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="student-rows"></tbody>
+            </table>
+          </div>
+          <p class="students-empty" id="student-empty" hidden>
+            No students found.
+          </p>
+        </section>
+      </div>
+      <div id="student-modal-root"></div>
+    </main>
+    <script src="../js/main.js"></script>
+    <script src="../js/tutor/tutorApi.js"></script>
+    <script src="../js/tutor/tutorStudents.js"></script>
+  </body>
+</html>

@@ -404,3 +404,14 @@
     gap: 6px;
   }
 }
+
+.analytics-container { width: 100%; min-width: 0; }
+.analytics-panel, .analytics-grid > * { min-width: 0; }
+@media (max-width: 800px) {
+  .app { flex-direction: column; }
+  #menu { display: block; cursor: pointer; padding: 10px; }
+  #side { display: none; width: 100%; }
+  #side.expanded { display: flex; }
+  .analytics-grid { grid-template-columns: minmax(0, 1fr); }
+  .analytics-filters > * { min-width: 0; max-width: 100%; }
+}

@@ -7,7 +7,8 @@
     <title>Profile | LinguaFlow</title>
 
     <link rel="stylesheet" href="../css/Publicstyle.css">
-    <script src="../js/script.js" defer></script>
+    <script src="../js/main.js" defer></script>
+    <script src="../js/profile.js" defer></script>
 </head>
 
 <body>
@@ -18,7 +19,8 @@
 
         <nav>
             <a href="../frontend/Home.html">Home</a>
-            <a href="../frontend/profile.html" class="active">Profile</a>
+            <a href="../frontend/Profile.html" class="active">Profile</a>
+            <a href="TutorDashboard.html" id="tutor-link" hidden>Tutor Dashboard</a>
             <a href="../frontend/Home.html" id="logout-link" class="nav-button">Log Out</a>
         </nav>
     </header>
@@ -46,7 +48,8 @@
                 </div>
             </div>
 
-            <form id="profile-form">
+            <p id="profile-status" role="status"></p>
+            <form id="profile-form" hidden>
 
                 <div class="form-group">
                     <label for="profile-name">Full Name</label>
