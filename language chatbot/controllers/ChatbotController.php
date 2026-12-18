@@ -142,6 +142,7 @@ public function createConversation(): never
 }
 
 
+
 public function send(): never
 {
     $user = $this->currentStudent();
@@ -200,8 +201,12 @@ public function send(): never
     $messages = new Message();
 
     // Check whether this is the first message.
-    $existingMessages = $messages->forConversation($conversationId);
-    $isFirstMessage = count($existingMessages) === 0;
+     $existingMessages = $messages->forConversation($conversationId);
+
+$isFirstMessage = !array_filter(
+    $existingMessages,
+    static fn(array $message): bool => $message['role'] === 'user'
+);
 
     // Save the student's message.
     $messageId = $messages->create(
@@ -263,6 +268,43 @@ public function send(): never
             'assistant',
             $reply
         );
+        try {
+    $vocabularyModel = new Vocabulary();
+
+    foreach ($aiResult['vocabulary'] as $item) {
+        $vocabularyModel->create(
+            $assistantId,
+            $item['word'],
+            $item['meaning'],
+            $item['example']
+        );
+    }
+
+} catch (Throwable $vocabularyError) {
+    error_log(
+        'Vocabulary saving error: ' .
+        $vocabularyError->getMessage()
+    );
+}
+// Save grammar corrections in the database.
+     try {
+            $correctionModel = new Correction();
+
+            foreach ($aiResult['corrections'] as $correction) {
+                $correctionModel->create(
+                    $assistantId,
+                    $correction['original'],
+                    $correction['corrected'],
+                    $correction['explanation'] ?? null
+                );
+            }
+
+        } catch (Throwable $correctionError) {
+            error_log(
+                'Correction saving error: ' .
+                $correctionError->getMessage()
+            );
+        }
 
         successResponse('Message sent successfully.', [
             'message' => $messages->find($messageId),
@@ -279,7 +321,12 @@ public function send(): never
             'Your message was saved, but the AI could not generate a response. Please try again.'
         );
     }
+
+
+
+
 }
+
 
 
 

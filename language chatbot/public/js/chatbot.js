@@ -218,12 +218,16 @@ async function createConversation() {
 
 // ===== LOAD CONVERSATION MESSAGES =====
 
+
+
 async function loadMessages(id) {
     const result = await api(
         "chatbot/messages?id=" + id
     );
 
     $("#msgs").innerHTML = "";
+
+    clearLearningPanels();
 
     const messages = result.messages || [];
 
@@ -232,8 +236,35 @@ async function loadMessages(id) {
             message.content,
             message.role === "assistant" ? "bot" : "user"
         );
+
+        if (message.role === "assistant") {
+
+            // Display saved corrections.
+            if (message.corrections && message.corrections.length > 0) {
+                const corrections = message.corrections.map((item) => ({
+                    original: item.original_text,
+                    corrected: item.corrected_text,
+                    explanation: item.explanation
+                }));
+
+                displayCorrections(corrections);
+            }
+
+            // Display saved vocabulary.
+            if (message.vocabulary && message.vocabulary.length > 0) {
+                const vocabulary = message.vocabulary.map((item) => ({
+                    word: item.word,
+                    meaning: item.meaning,
+                    example: item.example
+                }));
+
+                displayVocabulary(vocabulary);
+            }
+        }
     });
 }
+
+
 
 
 // ===== OPEN OLD CONVERSATION =====
