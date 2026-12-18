@@ -62,6 +62,17 @@ final class Conversation
         return $stmt->fetchAll();
     }
 
+ public function updateLanguage(int $id, int $userId, string $language): void
+{
+    $stmt = $this->db()->prepare(
+        'UPDATE conversations
+         SET language = ?
+         WHERE id = ? AND user_id = ?'
+    );
+
+    $stmt->execute([$language, $id, $userId]);
+}
+
     public function rename(int $id, int $userId, string $title): bool
     {
         $stmt = $this->db()->prepare(
@@ -134,19 +145,44 @@ final class Message
         return $stmt->fetch() ?: null;
     }
 
-    public function forConversation(int $conversationId): array
-    {
-        $stmt = $this->db()->prepare(
-            'SELECT id, conversation_id, role, content, created_at
-             FROM chatbot_messages
-             WHERE conversation_id = ?
-             ORDER BY id ASC'
-        );
+   
 
-        $stmt->execute([$conversationId]);
+public function forConversation(int $conversationId): array
+{
+    $stmt = $this->db()->prepare(
+        'SELECT id, conversation_id, role, content, created_at
+         FROM chatbot_messages
+         WHERE conversation_id = ?
+         ORDER BY id ASC'
+    );
 
-        return $stmt->fetchAll();
+    $stmt->execute([$conversationId]);
+
+    $messages = $stmt->fetchAll();
+
+    $correctionModel = new Correction();
+    $vocabularyModel = new Vocabulary();
+
+    foreach ($messages as &$message) {
+        $message['corrections'] = [];
+        $message['vocabulary'] = [];
+
+        if ($message['role'] === 'assistant') {
+            $message['corrections'] = $correctionModel->forMessage(
+                (int) $message['id']
+            );
+
+            $message['vocabulary'] = $vocabularyModel->forMessage(
+                (int) $message['id']
+            );
+        }
     }
+
+    unset($message);
+
+    return $messages;
+}
+
 
     public function delete(int $id): bool
     {
@@ -159,3 +195,58 @@ final class Message
         return $stmt->rowCount() === 1;
     }
 }
+
+
+
+final class Vocabulary
+{
+    private ?PDO $pdo = null;
+
+    private function db(): PDO
+    {
+        return $this->pdo ??= Database::connection();
+    }
+
+    /**
+     * Save a vocabulary word for a chatbot message.
+     */
+    public function create(
+        int $messageId,
+        string $word,
+        string $meaning,
+        string $example
+    ): int {
+        $stmt = $this->db()->prepare(
+            'INSERT INTO vocabulary
+                (message_id, word, meaning, example)
+             VALUES (?, ?, ?, ?)'
+        );
+
+        $stmt->execute([
+            $messageId,
+            $word,
+            $meaning,
+            $example
+        ]);
+
+        return (int) $this->db()->lastInsertId();
+    }
+
+    /**
+     * Get vocabulary belonging to a message.
+     */
+    public function forMessage(int $messageId): array
+    {
+        $stmt = $this->db()->prepare(
+            'SELECT id, message_id, word, meaning, example, created_at
+             FROM vocabulary
+             WHERE message_id = ?
+             ORDER BY id ASC'
+        );
+
+        $stmt->execute([$messageId]);
+
+        return $stmt->fetchAll();
+    }
+}
+

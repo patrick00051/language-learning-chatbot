@@ -5,11 +5,11 @@ const ROOT = document.body.dataset.root || "";
 const LOGIN_PAGE = "Shome/login.html";
 const DEV_MODE = false;
 
-
+// Development users (kept from Amir's version)
 const DEV_USERS = {
     student: { id: 1, name: "Sara Ahmed", role: "student" },
-    tutor:   { id: 2, name: "Omar Hassan", role: "tutor" },
-    admin:   { id: 3, name: "Admin User", role: "admin" }
+    tutor: { id: 2, name: "Omar Hassan", role: "tutor" },
+    admin: { id: 3, name: "Admin User", role: "admin" }
 };
 
 // ===== MESSAGES =====
@@ -20,25 +20,90 @@ function showMessage(element, message, type) {
     element.className = "form-message " + type;
 }
 
+// ===== FORM LOADING =====
+function setFormBusy(form, busy) {
+    if (!form) return;
+
+    form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+        button.disabled = busy;
+    });
+}
+
+// ===== API REQUEST =====
+// Supports both the shared apiRequest() helper and direct fetch().
+async function authRequest(route, method = "GET", body) {
+
+    // Use the shared helper if it is loaded.
+    if (typeof apiRequest === "function") {
+        return await apiRequest(route, method, body);
+    }
+
+    // Otherwise, use fetch directly.
+    const options = {
+        method: method,
+        credentials: "same-origin",
+        headers: {
+            "Accept": "application/json",
+            "X-Linguaflow-Request": "1"
+        }
+    };
+
+    if (body !== undefined) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
+    }
+
+    let response;
+
+    try {
+        response = await fetch(
+            "../index.php?route=" + encodeURIComponent(route),
+            options
+        );
+    } catch (error) {
+        throw new Error("Cannot connect to the PHP server.");
+    }
+
+    let result;
+
+    try {
+        result = await response.json();
+    } catch (error) {
+        throw new Error("The server did not return a valid response.");
+    }
+
+    if (!response.ok || !result || result.success !== true) {
+        const requestError = new Error(
+            (result && result.message) || "Request failed."
+        );
+
+        requestError.status = response.status;
+        throw requestError;
+    }
+
+    return result;
+}
+
 // ===== USER =====
 function getUser() {
     try {
         return JSON.parse(localStorage.getItem("user"));
-    } catch {
+    } catch (error) {
         return null;
     }
 }
 
-
+// ===== LOGOUT =====
 async function logout() {
     try {
         if (!DEV_MODE) {
-            await apiRequest("auth/logout", "POST");
+            await authRequest("auth/logout", "POST");
         }
     } catch (error) {
         console.error("Logout request failed:", error);
     } finally {
         localStorage.removeItem("user");
+        localStorage.removeItem("linguaflow_current_user");
 
         if (DEV_MODE) {
             location.reload();
@@ -48,29 +113,45 @@ async function logout() {
     }
 }
 
-
+// ===== ROLE CHECKING =====
 function requireRole(allowedRoles) {
     let user = getUser();
+
     const allowed = user && allowedRoles.includes(user.role);
 
     if (allowed) return user;
 
     if (DEV_MODE) {
         user = DEV_USERS[allowedRoles[0]];
-        localStorage.setItem("user", JSON.stringify(user));
-        return user;
+
+        if (user) {
+            localStorage.setItem("user", JSON.stringify(user));
+            return user;
+        }
     }
 
     location.href = ROOT + LOGIN_PAGE;
     return null;
 }
 
-// ===== SIGN UP - PHP BACKEND =====
+// ===== DASHBOARD REDIRECTS =====
+function getDashboardPage(role) {
+    const pages = {
+        admin: "../admin/Admindashboard.html",
+        student: "../student/dashboard.html",
+        tutor: "../tutor/TutorDashboard.html"
+    };
+
+    return pages[role] || LOGIN_PAGE;
+}
+
+// ===== SIGN UP =====
 const signupForm = document.getElementById("signup-form");
 
 if (signupForm) {
     signupForm.addEventListener("submit", async function (event) {
         event.preventDefault();
+        event.stopImmediatePropagation();
 
         const name = document.getElementById("signup-name").value.trim();
         const email = document.getElementById("signup-email").value.trim().toLowerCase();
@@ -95,15 +176,16 @@ if (signupForm) {
         }
 
         try {
-            setBusy(signupForm, true);
+            setFormBusy(signupForm, true);
 
-            const result = await apiRequest("auth/signup", "POST", {
-    name: name,
-    email: email,
-    password: password,
-    confirmPassword: confirmPassword,
-    role: role
-});
+            const result = await authRequest("auth/signup", "POST", {
+                name: name,
+                email: email,
+                password: password,
+                confirmPassword: confirmPassword,
+                role: role
+            });
+
             showMessage(
                 message,
                 result.message || "Account created successfully!",
@@ -119,29 +201,39 @@ if (signupForm) {
         } catch (error) {
             showMessage(message, error.message, "error");
         } finally {
-            setBusy(signupForm, false);
+            setFormBusy(signupForm, false);
         }
-    });
+    }, true);
 }
 
-// ===== LOGIN - PHP BACKEND =====
+// ===== LOGIN =====
 const loginForm = document.getElementById("login-form");
 
 if (loginForm) {
     loginForm.addEventListener("submit", async function (event) {
         event.preventDefault();
+        event.stopImmediatePropagation();
 
         const email = document.getElementById("login-email").value.trim().toLowerCase();
         const password = document.getElementById("login-password").value;
         const message = document.getElementById("login-message");
 
         try {
-            setBusy(loginForm, true);
+            setFormBusy(loginForm, true);
 
-            const result = await apiRequest("auth/login", "POST", {
+            const result = await authRequest("auth/login", "POST", {
                 email: email,
                 password: password
             });
+
+            const user = result.data && result.data.user;
+
+            if (!user || !user.role) {
+                throw new Error("The server returned incomplete user information.");
+            }
+
+            // Save the authenticated user.
+            localStorage.setItem("user", JSON.stringify(user));
 
             showMessage(
                 message,
@@ -149,14 +241,15 @@ if (loginForm) {
                 "success"
             );
 
-            // Keep the returned user information for frontend display.
-            localStorage.setItem("user", JSON.stringify(result.data.user));
+            // Redirect according to the user's role.
+            setTimeout(function () {
+                window.location.href = getDashboardPage(user.role);
+            }, 500);
 
         } catch (error) {
             showMessage(message, error.message, "error");
         } finally {
-            setBusy(loginForm, false);
+            setFormBusy(loginForm, false);
         }
-    });
+    }, true);
 }
-

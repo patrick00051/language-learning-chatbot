@@ -245,6 +245,8 @@ final class AdminController
         $name = ValidationMiddleware::text($data, 'name');
         $email = strtolower(ValidationMiddleware::text($data, 'email'));
         $role = ValidationMiddleware::text($data, 'role');
+         $preferredLanguage = ValidationMiddleware::text($data, 'preferredLanguage');
+$learningGoal = ValidationMiddleware::text($data, 'learningGoal');
 
         $users = new User();
 
@@ -257,7 +259,14 @@ final class AdminController
         $this->guardAdminChange($target, $role !== 'admin');
 
         try {
-            $users->update($id, $name, $email, $role);
+            $users->update(
+    $id,
+    $name,
+    $email,
+    $role,
+    $preferredLanguage,
+    $learningGoal
+);
         } catch (PDOException $e) {
             if (isDuplicateKey($e)) {
                 errorResponse(409, 'This email is already used.');
@@ -283,6 +292,7 @@ final class AdminController
         $id = $this->readId($params);
         $data = readJsonBody();
         $role = ValidationMiddleware::text($data, 'role');
+       
 
         if (!in_array($role, self::ROLES, true)) {
             errorResponse(422, 'Invalid role.');

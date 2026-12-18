@@ -3,20 +3,22 @@ declare(strict_types=1);
 
 final class ChatbotController
 {
-    private function currentStudent(): int
-    {
-        $userId = requireAuth();
+    
+private function currentStudent(): array
+{
+    $userId = requireAuth();
 
-        $user = (new User())->findById($userId);
+    $user = (new User())->findById($userId);
 
-        if (!$user || ($user['status'] ?? '') !== 'active') {
-            errorResponse(403, 'Your account is inactive or unavailable.');
-        }
-
-        requireRole($user['role'], ['student']);
-
-        return $userId;
+    if (!$user || ($user['status'] ?? '') !== 'active') {
+        errorResponse(403, 'Your account is inactive or unavailable.');
     }
+
+    requireRole($user['role'], ['student']);
+
+    return $user;
+}
+
 
     private function readId(mixed $value): int
     {
@@ -45,7 +47,8 @@ final class ChatbotController
      */
     public function conversations(): never
     {
-        $userId = $this->currentStudent();
+        $user = $this->currentStudent();
+$userId = (int) $user['id'];
 
         $conversations = (new Conversation())->all($userId);
 
@@ -57,98 +60,283 @@ final class ChatbotController
     /**
      * POST /api/chatbot/conversations
      */
-    public function createConversation(): never
-    {
-        $userId = $this->currentStudent();
+    
+public function createConversation(): never
+{
+    $user = $this->currentStudent();
+    $userId = (int) $user['id'];
 
-        $input = readJsonBody();
-        $title = trim($input['title'] ?? 'New Conversation');
+    $input = readJsonBody();
 
-        if (!is_string($input['title'] ?? 'New Conversation') ||
-            $title === '' ||
-            mb_strlen($title, 'UTF-8') > 150) {
-            errorResponse(422, 'Invalid conversation title.');
-        }
+    // Get the selected language.
+    $languages = [
+        'English',
+        'French',
+        'German',
+        'Spanish',
+        'Arabic'
+    ];
 
-        $id = (new Conversation())->create($userId, $title);
+    $targetLanguage = $input['language'] ?? 'English';
+
+    if (
+        !is_string($targetLanguage) ||
+        !in_array($targetLanguage, $languages, true)
+    ) {
+        errorResponse(422, 'Please select a valid learning language.');
+    }
+
+    // Create the conversation.
+    $id = (new Conversation())->create(
+        $userId,
+        'New Conversation'
+    );
+
+    try {
+        // Generate the greeting using AI.
+        $aiService = new AIService();
+
+        $greeting = $aiService->generateGreeting($targetLanguage);
+
+        // Save the greeting in the conversation.
+        (new Message())->create(
+            $id,
+            'assistant',
+            $greeting
+        );
 
         successResponse('Conversation created successfully.', [
-            'conversation_id' => $id
+            'conversation_id' => $id,
+            'greeting' => $greeting
         ], 201);
+
+    } catch (Throwable $e) {
+        error_log('Chatbot greeting error: ' . $e->getMessage());
+
+        errorResponse(
+            500,
+            'The conversation was created, but the greeting could not be generated. Please try again.'
+        );
     }
+}
 
-    /**
-     * GET /api/chatbot/messages?id=1
-     */
-    public function messages(): never
-    {
-        $userId = $this->currentStudent();
-
-        $conversationId = $this->readId($_GET['id'] ?? null);
-
-        $this->getConversation($conversationId, $userId);
-
-        $messages = (new Message())->forConversation($conversationId);
-
-        successResponse('Messages loaded successfully.', [
-            'messages' => $messages
-        ]);
-    }
 
     /**
      * POST /api/chatbot/messages?id=1
      * JSON body: { "content": "Hello" }
      */
-    public function send(): never
-    {
-        $userId = $this->currentStudent();
+  public function messages(): never
+{
+    $user = $this->currentStudent();
+    $userId = (int) $user['id'];
 
-        $conversationId = $this->readId($_GET['id'] ?? null);
+    $conversationId = $this->readId($_GET['id'] ?? null);
 
-        $this->getConversation($conversationId, $userId);
+    $this->getConversation($conversationId, $userId);
 
-        $input = readJsonBody();
+    $messages = (new Message())->forConversation($conversationId);
 
-        $content = $input['content'] ?? '';
+    successResponse('Messages loaded successfully.', [
+        'messages' => $messages
+    ]);
+}
 
-        if (!is_string($content)) {
-            errorResponse(422, 'Message must be text.');
+
+
+public function send(): never
+{
+    $user = $this->currentStudent();
+    $userId = (int) $user['id'];
+
+    $conversationId = $this->readId($_GET['id'] ?? null);
+
+    $this->getConversation($conversationId, $userId);
+
+    $input = readJsonBody();
+
+    $content = $input['content'] ?? '';
+
+    if (!is_string($content)) {
+        errorResponse(422, 'Message must be text.');
+    }
+
+    $content = trim($content);
+
+    if ($content === '' || mb_strlen($content, 'UTF-8') > 5000) {
+        errorResponse(422, 'Message is required and must not exceed 5000 characters.');
+    }
+
+    // Get the selected language.
+    $languages = [
+        'en' => 'English',
+        'fr' => 'French',
+        'de' => 'German',
+        'es' => 'Spanish',
+        'ar' => 'Arabic'
+    ];
+
+    $languageCode = $input['language'] ?? '';
+
+    if (!is_string($languageCode) || !isset($languages[$languageCode])) {
+        errorResponse(422, 'Please select a valid learning language.');
+    }
+
+    $targetLanguage = $languages[$languageCode];
+
+    (new Conversation())->updateLanguage(
+        $conversationId,
+        $userId,
+        $targetLanguage
+    );
+
+    // Get the student's learning level.
+    $level = $input['level'] ?? 'Beginner';
+
+    $allowedLevels = ['Beginner', 'Intermediate', 'Advanced'];
+
+    if (!is_string($level) || !in_array($level, $allowedLevels, true)) {
+        errorResponse(422, 'Invalid learning level.');
+    }
+
+    $messages = new Message();
+
+    // Check whether this is the first message.
+     $existingMessages = $messages->forConversation($conversationId);
+
+$isFirstMessage = !array_filter(
+    $existingMessages,
+    static fn(array $message): bool => $message['role'] === 'user'
+);
+
+    // Save the student's message.
+    $messageId = $messages->create(
+        $conversationId,
+        'user',
+        $content
+    );
+
+    try {
+        // Load conversation history.
+        $history = $messages->forConversation($conversationId);
+
+        $aiMessages = [];
+
+        foreach ($history as $message) {
+            $aiMessages[] = [
+                'role' => $message['role'],
+                'content' => $message['content']
+            ];
         }
 
-        $content = trim($content);
+        // Initialize the AI service.
+        $aiService = new AIService();
 
-        if ($content === '' || mb_strlen($content, 'UTF-8') > 5000) {
-            errorResponse(422, 'Message is required and must not exceed 5000 characters.');
+        // Generate and save a title only for the first message.
+        if ($isFirstMessage) {
+            try {
+                $title = $aiService->generateConversationTitle(
+                    $content,
+                    $targetLanguage
+                );
+
+                (new Conversation())->rename(
+                    $conversationId,
+                    $userId,
+                    $title
+                );
+
+            } catch (Throwable $titleError) {
+                error_log(
+                    'Conversation title generation error: ' .
+                    $titleError->getMessage()
+                );
+            }
         }
 
-        // Save the student's message.
-        $messages = new Message();
-
-        $messageId = $messages->create(
-            $conversationId,
-            'user',
-            $content
+        // Generate the AI response.
+        $aiResult = $aiService->generateReply(
+            $aiMessages,
+            $targetLanguage,
+            $level
         );
 
-        // AI integration will generate and save the assistant reply here.
-        // The student message is saved, but no fake AI reply is returned.
+        $reply = $aiResult['reply'];
 
-        successResponse(
-            'Your message was saved. AI response integration is pending.',
-            [
-                'message' => $messages->find($messageId),
-                'assistant_reply' => null
-            ],
-            201
+        // Save the assistant response.
+        $assistantId = $messages->create(
+            $conversationId,
+            'assistant',
+            $reply
+        );
+        try {
+    $vocabularyModel = new Vocabulary();
+
+    foreach ($aiResult['vocabulary'] as $item) {
+        $vocabularyModel->create(
+            $assistantId,
+            $item['word'],
+            $item['meaning'],
+            $item['example']
         );
     }
+
+} catch (Throwable $vocabularyError) {
+    error_log(
+        'Vocabulary saving error: ' .
+        $vocabularyError->getMessage()
+    );
+}
+// Save grammar corrections in the database.
+     try {
+            $correctionModel = new Correction();
+
+            foreach ($aiResult['corrections'] as $correction) {
+                $correctionModel->create(
+                    $assistantId,
+                    $correction['original'],
+                    $correction['corrected'],
+                    $correction['explanation'] ?? null
+                );
+            }
+
+        } catch (Throwable $correctionError) {
+            error_log(
+                'Correction saving error: ' .
+                $correctionError->getMessage()
+            );
+        }
+
+        successResponse('Message sent successfully.', [
+            'message' => $messages->find($messageId),
+            'assistant_reply' => $messages->find($assistantId),
+            'corrections' => $aiResult['corrections'],
+            'vocabulary' => $aiResult['vocabulary']
+        ], 201);
+
+    } catch (Throwable $e) {
+        error_log('Chatbot AI error: ' . $e->getMessage());
+
+        errorResponse(
+            500,
+            'Your message was saved, but the AI could not generate a response. Please try again.'
+        );
+    }
+
+
+
+
+}
+
+
+
 
     /**
      * PUT /api/chatbot/conversations/rename?id=1
      */
     public function renameConversation(): never
     {
-        $userId = $this->currentStudent();
+        $user = $this->currentStudent();
+$userId = (int) $user['id'];
 
         $id = $this->readId($_GET['id'] ?? null);
 
@@ -177,7 +365,8 @@ final class ChatbotController
      */
     public function deleteConversation(): never
     {
-        $userId = $this->currentStudent();
+        $user = $this->currentStudent();
+$userId = (int) $user['id'];
 
         $id = $this->readId($_GET['id'] ?? null);
 
