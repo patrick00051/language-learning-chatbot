@@ -1,5 +1,5 @@
 // Languages page (SR-L1 to SR-L4) connected to the PHP/MySQL backend.
-const API_BASE = "../../backend/api";
+const API_BASE = "../../api";
 const LANGS = [
   { code: "en", name: "English", native: "English", color: "var(--en)" },
   { code: "fr", name: "French", native: "Français", color: "var(--fr)" },

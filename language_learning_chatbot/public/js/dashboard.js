@@ -1,5 +1,5 @@
 // Student dashboard (SR-D1 to SR-D5), reading quiz and conversation data from the backend.
-const API_BASE = "../../backend/api";
+const API_BASE = "../../api";
 const LANGS = {
   en: { name: "English", native: "English", color: "var(--en)" },
   fr: { name: "French", native: "Français", color: "var(--fr)" },
