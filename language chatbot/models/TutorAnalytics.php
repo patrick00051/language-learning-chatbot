@@ -33,7 +33,7 @@ final class TutorAnalytics
                     LIMIT 1
                 )
              WHERE ts.tutor_id = ?
-               AND u.role = 'student'
+               AND u.role = 'student' AND u.status = 'active'
              ORDER BY u.name"
         );
 
@@ -50,7 +50,7 @@ final class TutorAnalytics
              FROM tutor_students ts
              INNER JOIN users u ON u.id = ts.student_id
              WHERE ts.tutor_id = ?
-               AND u.role = 'student'"
+               AND u.role = 'student' AND u.status = 'active'"
         );
 
         $stmt->execute([$tutorId]);
@@ -73,7 +73,7 @@ final class TutorAnalytics
              LEFT JOIN quiz_results q
                 ON q.student_id = u.id
              WHERE ts.tutor_id = ?
-               AND u.role = 'student'
+               AND u.role = 'student' AND u.status = 'active'
              GROUP BY u.id, u.name
              ORDER BY u.name"
         );
@@ -90,9 +90,11 @@ final class TutorAnalytics
             "SELECT
                 DATE(session_date) AS session_day,
                 COUNT(*) AS sessions
-             FROM learning_sessions
-             WHERE tutor_id = ?
-               AND status = 'completed'
+             FROM learning_sessions ls
+             JOIN tutor_students ts ON ts.tutor_id=ls.tutor_id AND ts.student_id=ls.student_id
+             JOIN users u ON u.id=ts.student_id
+             WHERE ls.tutor_id = ? AND u.role='student' AND u.status='active'
+               AND ls.status = 'completed'
                AND session_date >= DATE_SUB(
                     CURDATE(),
                     INTERVAL WEEKDAY(CURDATE()) DAY
@@ -127,7 +129,7 @@ final class TutorAnalytics
                  WHERE sp2.student_id = ts.student_id
                  ORDER BY sp2.updated_at DESC, sp2.id DESC LIMIT 1
              )
-             WHERE ts.tutor_id = ? AND u.role = 'student'
+             WHERE ts.tutor_id = ? AND u.role = 'student' AND u.status = 'active'
              GROUP BY COALESCE(sp.proficiency_level, ts.level)"
         );
 
@@ -150,7 +152,7 @@ final class TutorAnalytics
              INNER JOIN users u
                 ON u.id = ts.student_id
              WHERE ts.tutor_id = ?
-               AND u.role = 'student'
+               AND u.role = 'student' AND u.status = 'active'
              GROUP BY sm.language, sm.mistake_text
              ORDER BY occurrences DESC
              LIMIT 10"
@@ -260,7 +262,7 @@ final class TutorAnalytics
                 )
 
              WHERE ts.tutor_id = ?
-               AND u.role = 'student'
+               AND u.role = 'student' AND u.status = 'active'
              ORDER BY u.name"
         );
 
@@ -307,7 +309,7 @@ final class TutorAnalytics
              INNER JOIN users u
                 ON u.id = ts.student_id
              WHERE ts.tutor_id = ?
-               AND u.role = 'student'"
+               AND u.role = 'student' AND u.status = 'active'"
         );
 
         $stmt->execute([$tutorId]);
@@ -317,9 +319,11 @@ final class TutorAnalytics
         // Count completed sessions this calendar week
         $stmt = $this->db()->prepare(
             "SELECT COUNT(*)
-             FROM learning_sessions
-             WHERE tutor_id = ?
-               AND status = 'completed'
+             FROM learning_sessions ls
+             JOIN tutor_students ts ON ts.tutor_id=ls.tutor_id AND ts.student_id=ls.student_id
+             JOIN users u ON u.id=ts.student_id
+             WHERE ls.tutor_id = ? AND u.role='student' AND u.status='active'
+               AND ls.status = 'completed'
                AND session_date >= DATE_SUB(
                     CURDATE(),
                     INTERVAL WEEKDAY(CURDATE()) DAY

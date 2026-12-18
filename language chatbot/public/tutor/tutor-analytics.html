@@ -8,31 +8,11 @@
 
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/TutorAnalytics.css">
+  <link rel="stylesheet" href="../css/tutor/tutorBase.css">
 </head>
 
-<body>
-  <div class="app">
-
-    <!-- ===== TUTOR SIDEBAR (same as the other tutor pages + Analytics) ===== -->
-    <aside id="side">
-      <h2>LinguaChat</h2>
-      <a href="../frontend/TutorDashboard.html">Dashboard</a>
-      <a href="../frontend/TutorStudents.html">Students</a>
-      <a href="../frontend/TutorResources.html">Resources</a>
-      <a href="../frontend/TutorForum.html">Forum</a>
-      <a href="../tutor/tutor-analytics.html" class="on">Analytics</a>
-      <a href="../frontend/Profile.html" class="out">Profile</a>
-      <a href="../frontend/Home.html" class="out" id="logout">Log out</a>
-    </aside>
-    <!-- ===== END SIDEBAR ===== -->
-
+<body data-tutor-page="Analytics">
     <main class="analytics-page">
-      <div class="top">
-        <div>
-          <button id="menu" aria-controls="side" aria-expanded="false" aria-label="Menu">&#9776;</button>
-        </div>
-        <span class="who" id="who"></span>
-      </div>
 
       <div class="analytics-container">
 
@@ -138,9 +118,8 @@
       </div>
     </main>
 
-  </div>
-
   <script src="../js/main.js"></script>
+<script src="../js/tutor/navigation.js"></script>
 <script src="../js/tutor-analytics.js"></script>
 </body>
 

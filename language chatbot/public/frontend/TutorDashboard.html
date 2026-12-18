@@ -4,20 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Tutor Dashboard | LinguaFlow</title>
+    <link rel="stylesheet" href="../css/global.css" />
     <link rel="stylesheet" href="../css/tutor/tutorBase.css" />
     <link rel="stylesheet" href="../css/tutor/TutorDashboard.css" />
   </head>
-  <body>
-    <nav class="navbar">
-      <a class="logo" href="TutorDashboard.html">LinguaFlow<span>.</span></a>
-      <div class="nav-links">
-        <a href="TutorDashboard.html">Dashboard</a
-        ><a href="TutorStudents.html">Students</a
-        ><a href="TutorResources.html">Resources</a
-        ><a href="TutorForum.html">Forum</a>
-      <a href="../tutor/tutor-analytics.html">Analytics</a>
-      <a href="Profile.html">Profile</a></div>
-    </nav>
+  <body data-tutor-page="Dashboard">
     <main class="tutor-page">
       <div class="tutor-container">
         <div class="tutor-heading">
@@ -32,7 +23,7 @@
           <div class="tutor-stat">
             <span>👥</span>
             <p>My Students</p>
-            <strong>–</strong><small>Students in your languages</small>
+            <strong>–</strong><small>Assigned to you</small>
           </div>
           <div class="tutor-stat">
             <span>💬</span>
@@ -96,5 +87,6 @@
     <script src="../js/main.js"></script>
     <script src="../js/tutor/tutorApi.js"></script>
     <script src="../js/tutor/tutorDashboard.js"></script>
+  <script src="../js/tutor/navigation.js"></script>
   </body>
 </html>

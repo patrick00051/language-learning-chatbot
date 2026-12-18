@@ -1,134 +1,28 @@
-/* =========================
-   GLOBAL STYLES
-========================= */
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+/* Use the same global.css shell and palette as Tutor Analytics. */
+.tutor-shell main {
+  padding: 20px;
+  min-width: 0;
 }
-
-:root {
-  font-family: "Segoe UI", Arial, sans-serif;
-  color: #25213b;
-  background: #ffffff;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  --primary: #7655e8;
-  --primary-dark: #6040ce;
-  --primary-light: #f1edff;
-  --text: #25213b;
-  --muted: #77758b;
-  --border: #e8e5f0;
-  --white: #ffffff;
-}
-
-body {
-  min-width: 320px;
-  min-height: 100vh;
-  margin: 0;
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-
-button,
-a,
-input,
-select {
-  -webkit-tap-highlight-color: transparent;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button {
-  cursor: pointer;
-}
-
-input,
-select {
+.tutor-shell main > [class$="-container"] {
   width: 100%;
+  margin: 0 auto;
 }
-
-img {
-  max-width: 100%;
-  display: block;
+.tutor-shell main > .top:has(.who:empty) { margin: 0; }
+.tutor-shell :is(.tutor-heading,.students-heading,.forum-heading,.resources-heading) {
+  margin-bottom: 20px;
 }
-
-::selection {
-  background: #ded5ff;
-  color: #25213b;
+.tutor-shell main h1 { font-size: 24px; letter-spacing: normal; }
+.tutor-shell main button:not([class*="close"]) { border-radius: 8px; }
+.tutor-shell main :is(input,select,textarea) { min-width: 0; border-radius: 8px; }
+.tutor-shell .profile-container { margin: 0 auto; }
+.tutor-shell .profile-card { border-radius: 10px; }
+.tutor-shell .students-table-scroll { overflow-x: auto; }
+.tutor-shell .students-modal { max-height: 90vh; overflow: auto; overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+  .tutor-shell { flex-direction: column; }
+  .tutor-shell main { padding: 14px; }
+  .tutor-shell #menu { display: block; }
+  .tutor-shell #side { display: none; width: 100%; }
+  .tutor-shell #side.expanded { display: flex; }
+  .tutor-shell main > .top:has(.who:empty) { margin-bottom: 12px; }
 }
-
-/* =========================
-   NAVIGATION BAR
-========================= */
-
-.navbar {
-  min-height: 82px;
-  padding: 0 8%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  background: #ffffff;
-  border-bottom: 1px solid #f0edf7;
-  position: relative;
-  z-index: 10;
-}
-
-.logo,
-.auth-logo {
-  font-size: 27px;
-  font-weight: 800;
-  letter-spacing: -1px;
-  color: #25213b;
-}
-
-.logo span,
-.auth-logo span {
-  color: #7655e8;
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-}
-
-.nav-links > a {
-  font-size: 14px;
-  font-weight: 600;
-  color: #625f75;
-  transition: color 0.2s ease;
-}
-
-.nav-links > a:hover {
-  color: #7655e8;
-}
-
-.nav-links .nav-signup {
-  padding: 12px 22px;
-  color: #ffffff;
-  background: #7655e8;
-  border-radius: 9px;
-}
-
-.nav-links .nav-signup:hover {
-  color: #ffffff;
-  background: #6040ce;
-}
-
-
-@media(max-width:720px){.navbar{padding:16px 5%;min-height:auto;flex-wrap:wrap}.nav-links{gap:12px;flex-wrap:wrap}.nav-links>a{font-size:12px}}
-[hidden]{display:none!important}

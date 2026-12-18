@@ -1,7 +1,7 @@
 
 .resources-page {
   min-height: 100vh;
-  background: #f8f7fd;
+  background: #f3f6f5;
   padding: 45px 20px;
 }
 
@@ -19,7 +19,7 @@
 }
 
 .resources-label {
-  color: #7655e8 !important;
+  color: var(--primary) !important;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -28,16 +28,16 @@
 
 .resources-heading h1 {
   font-size: 32px;
-  color: #25213b;
+  color: var(--text);
   margin-bottom: 8px;
 }
 
 .resources-heading p {
-  color: #77758b;
+  color: var(--muted);
 }
 
 .resources-add-btn {
-  background: #7655e8;
+  background: var(--primary);
   color: white;
   border: none;
   border-radius: 9px;
@@ -49,7 +49,7 @@
 }
 
 .resources-add-btn:hover {
-  background: #6040ce;
+  background: var(--primary-dark);
 }
 
 .resources-summary {
@@ -61,8 +61,8 @@
 
 .resources-summary-card {
   background: white;
-  border: 1px solid #e8e5f0;
-  border-radius: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -70,19 +70,19 @@
 }
 
 .resources-summary-card span {
-  color: #77758b;
+  color: var(--muted);
   font-size: 14px;
 }
 
 .resources-summary-card strong {
-  color: #25213b;
+  color: var(--text);
   font-size: 30px;
 }
 
 .resources-main-card {
   background: white;
-  border: 1px solid #e8e5f0;
-  border-radius: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   padding: 26px;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.02);
 }
@@ -96,13 +96,13 @@
 }
 
 .resources-card-header h2 {
-  color: #25213b;
+  color: var(--text);
   font-size: 21px;
   margin-bottom: 6px;
 }
 
 .resources-card-header p {
-  color: #77758b;
+  color: var(--muted);
   font-size: 14px;
 }
 
@@ -114,17 +114,17 @@
 .resources-filters input,
 .resources-filters select {
   padding: 12px 14px;
-  border: 1px solid #e8e5f0;
+  border: 1px solid var(--border);
   border-radius: 9px;
   background: white;
-  color: #25213b;
+  color: var(--text);
   font-size: 14px;
   outline: none;
 }
 
 .resources-filters input:focus,
 .resources-filters select:focus {
-  border-color: #7655e8;
+  border-color: var(--primary);
 }
 
 .resources-grid {
@@ -134,8 +134,8 @@
 }
 
 .resource-item {
-  border: 1px solid #e8e5f0;
-  border-radius: 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   padding: 22px;
   background: #fff;
   display: flex;
@@ -144,8 +144,8 @@
 }
 
 .resource-item:hover {
-  border-color: #c9baff;
-  box-shadow: 0 5px 16px rgba(118, 85, 232, 0.06);
+  border-color: var(--border);
+  box-shadow: 0 5px 16px rgba(11,46,43, 0.06);
 }
 
 .resource-item-top {
@@ -156,27 +156,27 @@
 }
 
 .resource-type {
-  background: #eee8ff;
-  color: #7655e8;
-  border-radius: 15px;
+  background: var(--primary-light);
+  color: var(--primary);
+  border-radius: 10px;
   padding: 7px 12px;
   font-size: 12px;
   font-weight: 600;
 }
 
 .resource-language {
-  color: #77758b;
+  color: var(--muted);
   font-size: 13px;
 }
 
 .resource-item h3 {
-  color: #25213b;
+  color: var(--text);
   font-size: 18px;
   margin: 0;
 }
 
 .resource-item > p {
-  color: #77758b;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
   flex: 1;
@@ -188,13 +188,13 @@
   justify-content: space-between;
   gap: 10px;
   padding-top: 12px;
-  border-top: 1px solid #eeeaf5;
+  border-top: 1px solid var(--border);
 }
 
 .resource-level {
-  background: #f8f7fd;
-  color: #7655e8;
-  border-radius: 15px;
+  background: #f3f6f5;
+  color: var(--primary);
+  border-radius: 10px;
   padding: 7px 12px;
   font-size: 12px;
 }
@@ -215,11 +215,11 @@
 .resources-empty {
   text-align: center;
   padding: 35px;
-  color: #77758b;
+  color: var(--muted);
 }
 
 .resources-note {
-  color: #9992b1;
+  color: var(--muted);
   font-size: 12px;
   margin-top: 20px;
 }
@@ -229,7 +229,7 @@
 .resource-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(25, 20, 50, 0.5);
+  background: rgba(11,46,43, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -243,18 +243,18 @@
   max-height: 90vh;
   overflow-y: auto;
   background: white;
-  border-radius: 18px;
+  border-radius: 10px;
   padding: 30px;
 }
 
 .resource-modal h2 {
-  color: #25213b;
+  color: var(--text);
   font-size: 24px;
   margin-bottom: 8px;
 }
 
 .resource-modal > p {
-  color: #77758b;
+  color: var(--muted);
   font-size: 14px;
   margin-bottom: 24px;
 }
@@ -266,7 +266,7 @@
 }
 
 .resource-modal label {
-  color: #25213b;
+  color: var(--text);
   font-size: 13px;
   font-weight: 600;
   margin-top: 6px;
@@ -277,10 +277,10 @@
 .resource-modal textarea {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid #e8e5f0;
+  border: 1px solid var(--border);
   border-radius: 9px;
   background: white;
-  color: #25213b;
+  color: var(--text);
   font-size: 14px;
   font-family: inherit;
   outline: none;
@@ -294,7 +294,7 @@
 .resource-modal input:focus,
 .resource-modal select:focus,
 .resource-modal textarea:focus {
-  border-color: #7655e8;
+  border-color: var(--primary);
 }
 
 .resource-form-actions {
@@ -306,15 +306,15 @@
 
 .resource-cancel-btn {
   background: white;
-  color: #77758b;
-  border: 1px solid #e8e5f0;
+  color: var(--muted);
+  border: 1px solid var(--border);
   border-radius: 9px;
   padding: 12px 18px;
   cursor: pointer;
 }
 
 .resource-cancel-btn:hover {
-  background: #f8f7fd;
+  background: #f3f6f5;
 }
 
 @media (max-width: 800px) {
@@ -368,15 +368,15 @@
   gap: 8px;
 }
 .resource-edit-btn {
-  background: #f4f0ff;
-  color: #5234ad;
-  border: 1px solid #d9cdfb;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 9px 14px;
   cursor: pointer;
 }
 .resource-edit-btn:hover {
-  background: #e9e1ff;
+  background: var(--primary-light);
 }
 .resource-item {
   overflow-wrap: anywhere;

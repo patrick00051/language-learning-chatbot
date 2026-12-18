@@ -4,20 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Students List | LinguaFlow</title>
+    <link rel="stylesheet" href="../css/global.css" />
     <link rel="stylesheet" href="../css/tutor/tutorBase.css" />
     <link rel="stylesheet" href="../css/tutor/TutorStudents.css" />
   </head>
-  <body>
-    <nav class="navbar">
-      <a class="logo" href="TutorDashboard.html">LinguaFlow<span>.</span></a>
-      <div class="nav-links">
-        <a href="TutorDashboard.html">Dashboard</a
-        ><a href="TutorStudents.html">Students</a
-        ><a href="TutorResources.html">Resources</a
-        ><a href="TutorForum.html">Forum</a>
-      <a href="../tutor/tutor-analytics.html">Analytics</a>
-      <a href="Profile.html">Profile</a></div>
-    </nav>
+  <body data-tutor-page="Students">
     <main class="students-page">
       <div class="students-container">
         <div class="students-heading">
@@ -32,7 +23,7 @@
           <div class="students-card-header">
             <div>
               <h2>Students List</h2>
-              <p>Students learning your languages</p>
+              <p>Active students assigned to you</p>
             </div>
             <div class="students-filters">
               <input
@@ -71,5 +62,6 @@
     <script src="../js/main.js"></script>
     <script src="../js/tutor/tutorApi.js"></script>
     <script src="../js/tutor/tutorStudents.js"></script>
+  <script src="../js/tutor/navigation.js"></script>
   </body>
 </html>
