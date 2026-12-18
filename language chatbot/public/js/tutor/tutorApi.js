@@ -17,8 +17,8 @@ async function runTutor(task, button) {
   try {
     await task();
   } catch (err) {
-    if (err.status === 401) return location.replace("Login.html");
-    if (err.status === 403) return location.replace("Profile.html");
+    if (err.status === 401) return location.replace("../frontend/Login.html");
+    if (err.status === 403) return location.replace("../frontend/Profile.html");
     alert(err.message || "Could not reach the tutor server.");
   } finally {
     if (button) button.disabled = false;
