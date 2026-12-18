@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
+
 ini_set('log_errors', '1');
 ini_set('error_log', __DIR__ . '/php-errors.log');
 error_reporting(E_ALL);
-
 ini_set('display_errors', '0');
 
 $root = dirname(__DIR__);
@@ -32,8 +32,16 @@ require_once $root . '/models/ForumReport.php';
 require_once $root . '/models/Chatbot.php';
 require_once $root . '/models/Correction.php';
 
+require_once $root . '/models/ChatbotSettings.php';
+require_once $root . '/models/AdminAnalytics.php';
+require_once $root . '/models/TutorAnalytics.php';
+require_once $root . '/models/ForumModeration.php';
+
+// ===================== SERVICES =====================
+
 require_once $root . '/services/AnalyticsService.php';
 require_once $root . '/services/AIservices.php';
+
 // ===================== CONTROLLERS =====================
 
 require_once $root . '/controllers/AuthController.php';
@@ -41,8 +49,13 @@ require_once $root . '/controllers/ProfileController.php';
 require_once $root . '/controllers/AdminController.php';
 require_once $root . '/controllers/DiscussionController.php';
 require_once $root . '/controllers/ChatbotController.php';
-// ===================== ROUTING =====================
 
+require_once $root . '/controllers/ChatbotSettingsController.php';
+require_once $root . '/controllers/AdminAnalyticsController.php';
+require_once $root . '/controllers/TutorAnalyticsController.php';
+require_once $root . '/controllers/AdminForumController.php';
+
+// ===================== ROUTING =====================
 
 try {
     $route = $_GET['route'] ?? '';
@@ -60,12 +73,16 @@ try {
         exit;
     }
 
-    // Load and combine route files.
+    // Load and combine all route files.
     $routes = array_merge(
-    require $root . '/routes/auth.php',
-    require $root . '/routes/AdminRoutes.php',
-    require $root . '/routes/forum.php',
-    require $root . '/routes/chatbot.php'
+        require $root . '/routes/auth.php',
+        require $root . '/routes/AdminRoutes.php',
+        require $root . '/routes/forum.php',
+        require $root . '/routes/chatbot.php',
+        require $root . '/routes/chatbot-settings.php',
+        require $root . '/routes/admin-analytics.php',
+        require $root . '/routes/tutor-analytics.php',
+        require $root . '/routes/admin-forum-management.php'
     );
 
     // Check whether the route exists.

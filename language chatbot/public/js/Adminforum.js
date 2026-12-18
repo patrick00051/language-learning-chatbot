@@ -1,6 +1,31 @@
 // ===== PAGE SETUP =====
-requireRole(["admin"]);
-buildShell("admin/forum.html", "Forum management");
+const currentUser = requireRole(["admin"]);
+
+// Show who is logged in
+const who = document.getElementById("who");
+
+if (who && currentUser) {
+  who.textContent = currentUser.name;
+}
+
+// Log out
+const logoutButton = document.getElementById("logout");
+
+if (logoutButton) {
+  logoutButton.addEventListener("click", function (event) {
+    event.preventDefault();
+    logout();
+  });
+}
+
+// Open and close the sidebar
+const menuButton = document.getElementById("menu");
+
+if (menuButton) {
+  menuButton.addEventListener("click", function () {
+    document.getElementById("side").classList.toggle("open");
+  });
+};
 
 // Short helper: $("#id") finds an element
 const $ = (selector) => document.querySelector(selector);
@@ -43,213 +68,444 @@ function removeMessage(room, user, text) {
 }
 
 // ===== STAT CARDS =====
-function showStats() {
-  const stats = [
-    ["Open reports", REPORTS.filter((r) => r.status === "open").length],
-    ["Resolved reports", REPORTS.filter((r) => r.status !== "open").length],
-    ["Total messages", allMessages()],
-    ["Discussion groups", Object.keys(ROOMS).length]
-  ];
-  let html = "";
-  for (const [label, value] of stats) {
-    html += `<div class="card stat"><b>${value}</b><span>${label}</span></div>`;
+async function showStats() {
+  try {
+    const result = await apiRequest("admin/forum");
+    const stats = result.data.stats;
+
+    const cards = [
+      ["Open reports", stats.open_reports],
+      ["Resolved reports", stats.resolved_reports],
+      ["Total messages", stats.total_messages],
+      ["Discussion groups", stats.groups]
+    ];
+
+    let html = "";
+
+    for (const [label, value] of cards) {
+      html += `
+        <div class="card stat">
+          <b>${value}</b>
+          <span>${label}</span>
+        </div>`;
+    }
+
+    $("#stats").innerHTML = html;
+
+  } catch (error) {
+    $("#stats").innerHTML =
+      `<div class="empty">${escapeHtml(error.message)}</div>`;
   }
-  $("#stats").innerHTML = html;
 }
 
+
 // ===== REPORTED MESSAGES =====
+
 function reportRow(r) {
-  const author = USERS.find((u) => u.name === r.user);
-  const banned = author && author.status === "inactive";
+  const banned = r.author_status === "inactive";
 
   const actions = r.status === "open"
     ? `<button class="dng" data-rm="${r.id}">Remove message</button>
-       <button data-ban="${r.id}" ${banned ? "disabled" : ""}>${banned ? "User deactivated" : "Deactivate user"}</button>
+       <button data-ban="${r.id}" ${banned ? "disabled" : ""}>
+         ${banned ? "User deactivated" : "Deactivate user"}
+       </button>
        <button data-dis="${r.id}">Dismiss</button>`
     : "None";
 
   return `
     <tr>
-      <td class="wrap">${escapeHtml(r.text)}</td>
-      <td>${escapeHtml(r.user)}</td>
-      <td># ${escapeHtml(r.room)}</td>
-      <td>${escapeHtml(r.reason)}</td>
-      <td>${escapeHtml(r.reportedBy)}</td>
-      <td><span class="st ${r.status}">${r.status}</span></td>
+      <td class="wrap">${escapeHtml(r.message_text || "")}</td>
+      <td>${escapeHtml(r.author_name || "")}</td>
+      <td># ${escapeHtml(r.room_name || "")}</td>
+      <td>${escapeHtml(r.reason || "")}</td>
+      <td>${escapeHtml(r.reporter_name || "")}</td>
+      <td><span class="st ${r.status}">${escapeHtml(r.status)}</span></td>
       <td>${actions}</td>
     </tr>`;
 }
 
-function showReports() {
-  const status = $("#rs").value;
-  const matches = REPORTS.filter((r) => !status || r.status === status);
+async function showReports() {
+  try {
+    const status = $("#rs").value;
 
-  if (matches.length === 0) {
-    $("#rb").innerHTML = `<tr><td colspan="7" class="empty">No reports here. Nothing needs your attention.</td></tr>`;
-    return;
+    const route = "admin/forum/reports" +
+      (status ? "?status=" + encodeURIComponent(status) : "");
+
+    const result = await apiRequest(route);
+    const reports = result.data.reports;
+
+    if (reports.length === 0) {
+      $("#rb").innerHTML = `
+        <tr>
+          <td colspan="7" class="empty">
+            No reports here. Nothing needs your attention.
+          </td>
+        </tr>`;
+      return;
+    }
+
+    let rows = "";
+
+    for (const report of reports) {
+      rows += reportRow(report);
+    }
+
+    $("#rb").innerHTML = rows;
+
+  } catch (error) {
+    $("#rb").innerHTML = `
+      <tr>
+        <td colspan="7" class="empty">
+          ${escapeHtml(error.message)}
+        </td>
+      </tr>`;
   }
-
-  let rows = "";
-  for (const r of matches) rows += reportRow(r);
-  $("#rb").innerHTML = rows;
 }
 
-$("#rb").onclick = (event) => {
-  const data = event.target.dataset;
+$("#rb").onclick = async (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
 
-  if (data.rm && confirm("Remove this message from the forum?")) {
-    const r = findReport(data.rm);
-    removeMessage(r.room, r.user, r.text);
+  const data = button.dataset;
+
+  try {
+    if (data.rm && confirm("Remove this message from the forum?")) {
+      await apiRequest(
+        "admin/forum/reports?id=" + data.rm,
+        "PUT",
+        { status: "removed" }
+      );
+    }
+    else if (data.ban && confirm("Deactivate this user's account?")) {
+      await apiRequest(
+        "admin/forum/deactivate-user?id=" + data.ban,
+        "PUT"
+      );
+    }
+    else if (data.dis) {
+      await apiRequest(
+        "admin/forum/reports?id=" + data.dis,
+        "PUT",
+        { status: "dismissed" }
+      );
+    }
+    else {
+      return;
+    }
+
+    await showReports();
+    await showStats();
+
+  } catch (error) {
+    alert(error.message);
   }
-
-  if (data.ban && confirm("Deactivate this user's account?")) {
-    const r = findReport(data.ban);
-    const author = USERS.find((u) => u.name === r.user);
-    if (author) author.status = "inactive";
-  }
-
-  if (data.dis) {
-    findReport(data.dis).status = "dismissed";
-  }
-
-  render();
 };
 
 $("#rs").onchange = showReports;
 
+
+
 // ===== ALL MESSAGES =====
-// Keep the group filter in sync with the list of groups
+
+let currentPage = 1;
+let totalMessages = 0;
+
+// Keep the group filter synchronized with the database
 function showRoomFilter() {
   const chosen = $("#mr").value;
+
   let options = `<option value="">All groups</option>`;
-  for (const name of Object.keys(ROOMS)) {
-    options += `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
+
+  for (const room of rooms) {
+    options += `
+      <option value="${room.id}">
+        ${escapeHtml(room.name)}
+      </option>`;
   }
+
   $("#mr").innerHTML = options;
-  $("#mr").value = Object.keys(ROOMS).includes(chosen) ? chosen : "";
+
+  $("#mr").value = rooms.some(room => String(room.id) === chosen)
+    ? chosen
+    : "";
 }
 
-function showMessages() {
-  showRoomFilter();
-  const search = $("#mq").value.toLowerCase();
-  const room = $("#mr").value;
+// Load messages from the backend
+async function showMessages() {
+  try {
+    const search = $("#mq").value.trim();
+    const roomId = $("#mr").value;
 
-  let rows = "";
-  for (const name of Object.keys(ROOMS)) {
-    if (room && name !== room) continue;
+    const params = new URLSearchParams();
 
-    ROOMS[name].forEach((m, i) => {
-      if (!(m.text + m.user).toLowerCase().includes(search)) return;
+    if (search) params.set("search", search);
+    if (roomId) params.set("roomId", roomId);
+
+    params.set("page", currentPage);
+
+    const result = await apiRequest(
+      "admin/forum/messages?" + params.toString()
+    );
+
+    const messages = result.data.messages;
+    totalMessages = result.data.total;
+
+    if (messages.length === 0) {
+      $("#mb").innerHTML = `
+        <tr>
+          <td colspan="5" class="empty">
+            No messages match your search.
+          </td>
+        </tr>`;
+      return;
+    }
+
+    let rows = "";
+
+    for (const message of messages) {
       rows += `
         <tr>
-          <td class="wrap">${escapeHtml(m.text)}</td>
-          <td>${escapeHtml(m.user)} <span class="badge ${m.role}">${m.role}</span></td>
-          <td># ${escapeHtml(name)}</td>
-          <td>${m.time}</td>
-          <td><button class="dng" data-delmsg="${escapeHtml(name)}" data-i="${i}">Delete</button></td>
+          <td class="wrap">
+            ${escapeHtml(message.text || "")}
+          </td>
+
+          <td>
+            ${escapeHtml(message.author || "")}
+            <span class="badge ${escapeHtml(message.role || "")}">
+              ${escapeHtml(message.role || "")}
+            </span>
+          </td>
+
+          <td># ${escapeHtml(message.room_name || "")}</td>
+
+          <td>${escapeHtml(message.created_at || "")}</td>
+
+          <td>
+            <button class="dng" data-delmsg="${message.id}">
+              Delete
+            </button>
+          </td>
         </tr>`;
-    });
-  }
+    }
 
-  $("#mb").innerHTML = rows || `<tr><td colspan="5" class="empty">No messages match your search. Clear the filters to see everything.</td></tr>`;
-}
+    $("#mb").innerHTML = rows;
+    // Update pagination information
+const totalPages = Math.max(1, Math.ceil(totalMessages / 20));
 
-$("#mb").onclick = (event) => {
-  const data = event.target.dataset;
+$("#pageInfo").textContent =
+  `Page ${currentPage} of ${totalPages}`;
 
-  if (data.delmsg && confirm("Delete this message? This cannot be undone.")) {
-    const m = ROOMS[data.delmsg][data.i];
-    removeMessage(data.delmsg, m.user, m.text);
-    render();
-  }
-};
+$("#prevPage").disabled = currentPage <= 1;
+$("#nextPage").disabled = currentPage >= totalPages;
 
-$("#mq").oninput = showMessages;
-$("#mr").onchange = showMessages;
-
-// ===== DISCUSSION GROUPS =====
-function showGroups() {
-  let rows = "";
-  for (const name of Object.keys(ROOMS)) {
-    rows += `
+  } catch (error) {
+    $("#mb").innerHTML = `
       <tr>
-        <td># ${escapeHtml(name)}</td>
-        <td>${ROOMS[name].length}</td>
-        <td>
-          <button data-ren="${escapeHtml(name)}">Rename</button>
-          <button class="dng" data-delg="${escapeHtml(name)}">Delete</button>
+        <td colspan="5" class="empty">
+          ${escapeHtml(error.message)}
         </td>
       </tr>`;
   }
-  $("#gb").innerHTML = rows || `<tr><td colspan="3" class="empty">No groups yet. Add one to start discussions.</td></tr>`;
 }
 
-// Open the popup. Pass a group name to rename, or null to add a new one.
-function openGroupForm(name) {
-  editingGroup = name;
-  $("#gt").textContent = name ? "Rename group" : "Add group";
-  $("#gn").value = name || "";
+// Delete a message using its database ID
+$("#mb").onclick = async (event) => {
+  const button = event.target.closest("button");
+  if (!button || !button.dataset.delmsg) return;
+
+  const messageId = button.dataset.delmsg;
+
+  if (!confirm("Delete this message? This cannot be undone.")) {
+    return;
+  }
+
+  try {
+    await apiRequest(
+      "admin/forum/messages?id=" + messageId,
+      "DELETE"
+    );
+
+    await showMessages();
+    await showStats();
+
+  } catch (error) {
+    alert(error.message);
+  }
+};
+
+// Reset to page 1 when searching or changing groups
+$("#mq").oninput = () => {
+  currentPage = 1;
+  showMessages();
+};
+
+$("#mr").onchange = () => {
+  currentPage = 1;
+  showMessages();
+};
+// Previous page
+$("#prevPage").onclick = () => {
+  if (currentPage > 1) {
+    currentPage--;
+    showMessages();
+  }
+};
+
+// Next page
+$("#nextPage").onclick = () => {
+  const totalPages = Math.ceil(totalMessages / 20);
+
+  if (currentPage < totalPages) {
+    currentPage++;
+    showMessages();
+  }
+};
+
+
+// ===== DISCUSSION GROUPS =====
+
+let rooms = [];
+
+// Display groups from the database
+function showGroups() {
+  let rows = "";
+
+  for (const room of rooms) {
+    rows += `
+      <tr>
+        <td># ${escapeHtml(room.name)}</td>
+        <td>${room.messages}</td>
+        <td>
+          <button data-ren="${room.id}">Rename</button>
+          <button class="dng" data-delg="${room.id}">Delete</button>
+        </td>
+      </tr>`;
+  }
+
+  $("#gb").innerHTML = rows ||
+    `<tr><td colspan="3" class="empty">No groups yet. Add one to start discussions.</td></tr>`;
+}
+
+// Open the popup to add or rename a group
+function openGroupForm(room = null) {
+  editingGroup = room;
+
+  $("#gt").textContent = room ? "Rename group" : "Add group";
+  $("#gn").value = room ? room.name : "";
   $("#eg").textContent = "";
+
   $("#gdlg").showModal();
 }
 
-// Returns an error message, or "" if the name is fine
+// Check the group name
 function checkGroupName(name) {
   if (name.length < 2 || name.length > 30) {
     return "Enter a name between 2 and 30 characters.";
   }
-  const taken = Object.keys(ROOMS).some((n) => n.toLowerCase() === name.toLowerCase() && n !== editingGroup);
+
+  const taken = rooms.some(room =>
+    room.name.toLowerCase() === name.toLowerCase() &&
+    (!editingGroup || room.id !== editingGroup.id)
+  );
+
   return taken ? "A group with this name already exists." : "";
 }
 
-$("#gf").onsubmit = (event) => {
+// Add or rename a group
+$("#gf").onsubmit = async (event) => {
   event.preventDefault();
-  const name = $("#gn").value.trim();
 
+  const name = $("#gn").value.trim();
   const error = checkGroupName(name);
+
   $("#eg").textContent = error;
   if (error) return;
 
-  if (editingGroup) {
-    // Rename: rebuild ROOMS so the group keeps its place in the list
-    const entries = Object.entries(ROOMS).map(([n, list]) => [n === editingGroup ? name : n, list]);
-    for (const n of Object.keys(ROOMS)) delete ROOMS[n];
-    for (const [n, list] of entries) ROOMS[n] = list;
-
-    for (const r of REPORTS) {
-      if (r.room === editingGroup) r.room = name;
+  try {
+    if (editingGroup) {
+      await apiRequest(
+        "admin/forum/room?id=" + editingGroup.id,
+        "PUT",
+        { name }
+      );
+    } else {
+      await apiRequest(
+        "admin/forum/rooms",
+        "POST",
+        { name }
+      );
     }
-  } else {
-    ROOMS[name] = [];
-  }
 
-  $("#gdlg").close();
-  render();
-};
+    $("#gdlg").close();
+    await render();
 
-$("#gb").onclick = (event) => {
-  const data = event.target.dataset;
-
-  if (data.ren) openGroupForm(data.ren);
-
-  if (data.delg && confirm(`Delete "${data.delg}" and all its messages? This cannot be undone.`)) {
-    delete ROOMS[data.delg];
-    for (const r of REPORTS) {
-      if (r.status === "open" && r.room === data.delg) r.status = "removed";
-    }
-    render();
+  } catch (error) {
+    $("#eg").textContent = error.message;
   }
 };
 
-$("#addg").onclick = () => openGroupForm(null);
+// Handle rename and delete buttons
+$("#gb").onclick = async (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+
+  const data = button.dataset;
+
+  if (data.ren) {
+    const room = rooms.find(room => String(room.id) === data.ren);
+
+    if (room) openGroupForm(room);
+    return;
+  }
+
+  if (data.delg) {
+    const room = rooms.find(room => String(room.id) === data.delg);
+
+    if (!room) return;
+
+    if (!confirm(
+      `Delete "${room.name}" and all its messages? This cannot be undone.`
+    )) {
+      return;
+    }
+
+    try {
+      await apiRequest(
+        "admin/forum/room?id=" + room.id,
+        "DELETE"
+      );
+
+      await render();
+
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+};
+
+$("#addg").onclick = () => openGroupForm();
 $("#gcancel").onclick = () => $("#gdlg").close();
 
 // ===== START =====
-function render() {
-  showStats();
-  showReports();
-  showMessages();
-  showGroups();
+
+// Load the groups first, then display the page
+async function render() {
+  try {
+    const result = await apiRequest("admin/forum");
+
+    rooms = result.data.rooms;
+    showRoomFilter();
+
+    await showStats();
+    await showReports();
+    await showMessages();
+
+    showGroups();
+
+  } catch (error) {
+    alert(error.message);
+  }
 }
 
 render();
+

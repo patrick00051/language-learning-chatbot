@@ -1,107 +1,255 @@
+'use strict';
 
 // ===== SETTINGS =====
 const ROOT = document.body.dataset.root || "";
 const LOGIN_PAGE = "Shome/login.html";
 const DEV_MODE = false;
 
+// Development users (kept from Amir's version)
+const DEV_USERS = {
+    student: { id: 1, name: "Sara Ahmed", role: "student" },
+    tutor: { id: 2, name: "Omar Hassan", role: "tutor" },
+    admin: { id: 3, name: "Admin User", role: "admin" }
+};
+
+// ===== MESSAGES =====
+function showMessage(element, message, type) {
+    if (!element) return;
+
+    element.textContent = message;
+    element.className = "form-message " + type;
+}
+
+// ===== FORM LOADING =====
+function setFormBusy(form, busy) {
+    if (!form) return;
+
+    form.querySelectorAll('button[type="submit"]').forEach(function (button) {
+        button.disabled = busy;
+    });
+}
+
+// ===== API REQUEST =====
+// Supports both the shared apiRequest() helper and direct fetch().
+async function authRequest(route, method = "GET", body) {
+
+    // Use the shared helper if it is loaded.
+    if (typeof apiRequest === "function") {
+        return await apiRequest(route, method, body);
+    }
+
+    // Otherwise, use fetch directly.
+    const options = {
+        method: method,
+        credentials: "same-origin",
+        headers: {
+            "Accept": "application/json",
+            "X-Linguaflow-Request": "1"
+        }
+    };
+
+    if (body !== undefined) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
+    }
+
+    let response;
+
+    try {
+        response = await fetch(
+            "../index.php?route=" + encodeURIComponent(route),
+            options
+        );
+    } catch (error) {
+        throw new Error("Cannot connect to the PHP server.");
+    }
+
+    let result;
+
+    try {
+        result = await response.json();
+    } catch (error) {
+        throw new Error("The server did not return a valid response.");
+    }
+
+    if (!response.ok || !result || result.success !== true) {
+        const requestError = new Error(
+            (result && result.message) || "Request failed."
+        );
+
+        requestError.status = response.status;
+        throw requestError;
+    }
+
+    return result;
+}
+
 // ===== USER =====
 function getUser() {
     try {
         return JSON.parse(localStorage.getItem("user"));
-    } catch {
+    } catch (error) {
         return null;
     }
 }
 
-function logout() {
-    localStorage.removeItem("user");
+// ===== LOGOUT =====
+async function logout() {
+    try {
+        if (!DEV_MODE) {
+            await authRequest("auth/logout", "POST");
+        }
+    } catch (error) {
+        console.error("Logout request failed:", error);
+    } finally {
+        localStorage.removeItem("user");
+        localStorage.removeItem("linguaflow_current_user");
 
-    fetch("../public/?route=auth%2Flogout", {
-        method: "POST",
-        credentials: "same-origin"
-    }).finally(() => {
-        location.href = ROOT + LOGIN_PAGE;
-    });
+        if (DEV_MODE) {
+            location.reload();
+        } else {
+            location.href = ROOT + LOGIN_PAGE;
+        }
+    }
 }
 
+// ===== ROLE CHECKING =====
 function requireRole(allowedRoles) {
     let user = getUser();
+
     const allowed = user && allowedRoles.includes(user.role);
 
     if (allowed) return user;
 
     if (DEV_MODE) {
-        return null;
+        user = DEV_USERS[allowedRoles[0]];
+
+        if (user) {
+            localStorage.setItem("user", JSON.stringify(user));
+            return user;
+        }
     }
 
     location.href = ROOT + LOGIN_PAGE;
     return null;
 }
 
-// ===== REAL LOGIN =====
-const authLoginForm = document.getElementById("login-form");
+// ===== DASHBOARD REDIRECTS =====
+function getDashboardPage(role) {
+    const pages = {
+        admin: "../admin/Admindashboard.html",
+        student: "../student/dashboard.html",
+        tutor: "../tutor/TutorDashboard.html"
+    };
 
-if (authLoginForm) {
+    return pages[role] || LOGIN_PAGE;
+}
 
-    authLoginForm.addEventListener("submit", async function (e) {
+// ===== SIGN UP =====
+const signupForm = document.getElementById("signup-form");
 
-        e.preventDefault();
+if (signupForm) {
+    signupForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
 
-        const email = document.getElementById("login-email").value.trim();
-        const password = document.getElementById("login-password").value;
+        const name = document.getElementById("signup-name").value.trim();
+        const email = document.getElementById("signup-email").value.trim().toLowerCase();
+        const password = document.getElementById("signup-password").value;
+        const confirmPassword = document.getElementById("confirm-password").value;
+        const role = document.getElementById("signup-role").value;
+        const message = document.getElementById("signup-message");
 
-        const message = document.getElementById("login-message");
-        const button = authLoginForm.querySelector('button[type="submit"]');
+        if (!name || !email || !password || !confirmPassword) {
+            showMessage(message, "Please complete all required fields.", "error");
+            return;
+        }
 
-        message.textContent = "Logging in...";
-        button.disabled = true;
+        if (password.length < 6) {
+            showMessage(message, "Password must contain at least 6 characters.", "error");
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            showMessage(message, "Passwords do not match.", "error");
+            return;
+        }
 
         try {
+            setFormBusy(signupForm, true);
 
-            const response = await fetch("../?route=auth%2Flogin", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-Linguaflow-Request": "1"
-                },
-                credentials: "same-origin",
-                body: JSON.stringify({
-                    email: email,
-                    password: password
-                })
+            const result = await authRequest("auth/signup", "POST", {
+                name: name,
+                email: email,
+                password: password,
+                confirmPassword: confirmPassword,
+                role: role
             });
 
-            const result = await response.json();
+            showMessage(
+                message,
+                result.message || "Account created successfully!",
+                "success"
+            );
 
-            if (!response.ok || result.success !== true) {
-                throw new Error(result.message || "Login failed.");
+            setTimeout(function () {
+                window.location.href = role === "tutor"
+                    ? "../tutor/index.html"
+                    : "../student/dashboard.html";
+            }, 1200);
+
+        } catch (error) {
+            showMessage(message, error.message, "error");
+        } finally {
+            setFormBusy(signupForm, false);
+        }
+    }, true);
+}
+
+// ===== LOGIN =====
+const loginForm = document.getElementById("login-form");
+
+if (loginForm) {
+    loginForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        const email = document.getElementById("login-email").value.trim().toLowerCase();
+        const password = document.getElementById("login-password").value;
+        const message = document.getElementById("login-message");
+
+        try {
+            setFormBusy(loginForm, true);
+
+            const result = await authRequest("auth/login", "POST", {
+                email: email,
+                password: password
+            });
+
+            const user = result.data && result.data.user;
+
+            if (!user || !user.role) {
+                throw new Error("The server returned incomplete user information.");
             }
 
-            const user = result.data.user;
-
-            // Save authenticated user information.
+            // Save the authenticated user.
             localStorage.setItem("user", JSON.stringify(user));
 
-            message.textContent = "Login successful!";
+            showMessage(
+                message,
+                result.message || "Login successful!",
+                "success"
+            );
 
-            // Redirect according to role.
-            if (user.role === "admin") {
-    window.location.href = "../admin/Admindashboard.html";
-} 
-else if (user.role === "student") {
-    window.location.href = "../student/dashboard.html";
-} 
-else if (user.role === "tutor") {
-    window.location.href = "../tutor/TutorDashboard.html";
-}
+            // Redirect according to the user's role.
+            setTimeout(function () {
+                window.location.href = getDashboardPage(user.role);
+            }, 500);
+
         } catch (error) {
-
-            message.textContent = error.message;
-
+            showMessage(message, error.message, "error");
         } finally {
-
-            button.disabled = false;
-
+            setFormBusy(loginForm, false);
         }
-    });
+    }, true);
 }

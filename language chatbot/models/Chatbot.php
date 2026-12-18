@@ -86,7 +86,6 @@ final class Conversation
         return $stmt->rowCount() > 0;
     }
 
-
     public function delete(int $id, int $userId): bool
     {
         $stmt = $this->db()->prepare(
