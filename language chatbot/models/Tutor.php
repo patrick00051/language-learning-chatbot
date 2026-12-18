@@ -24,8 +24,10 @@ final class Tutor {
     }
 
     public function students(): array {
-        return $this->query('SELECT u.id,u.name,u.email,u.preferred_language AS language,s.level,s.progress
-            FROM tutor_students s JOIN users u ON u.id=s.student_id WHERE s.tutor_id=? ORDER BY u.name')->fetchAll();
+        return $this->query('SELECT u.id,u.name,u.email,COALESCE(sp.language,u.preferred_language) AS language,COALESCE(sp.proficiency_level,s.level) AS level,s.progress
+            FROM tutor_students s JOIN users u ON u.id=s.student_id LEFT JOIN student_progress sp ON sp.id=(SELECT x.id FROM student_progress x
+            WHERE x.student_id=u.id ORDER BY x.updated_at DESC,x.id DESC LIMIT 1)
+            WHERE s.tutor_id=? AND u.role=\'student\' ORDER BY u.name')->fetchAll();
     }
 
     public function resources(): array {

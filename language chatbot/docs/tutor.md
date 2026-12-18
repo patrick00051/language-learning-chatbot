@@ -1,10 +1,10 @@
 # Tutor pages
 
-Use the PHP server and database settings in the project README. Import database/users.sql first, then run database/tutor.sql once in the same database. Serve public/ as the document root. No local demo login or sample database is required.
+Use the PHP server and database settings in the project README. For a new installation import database/users.sql, select language_learning, then run database/dashboard_database.sql and database/tutor.sql in that order. On an existing main installation back up the selected database and run only the latter two scripts. They do not move data from a separate database. Serve public/ as the document root. No local demo login or sample database is required.
 
 1. Sign up as a tutor or log in to an existing tutor account. On Profile choose Tutor Dashboard.
-2. Add a resource, reload, and check the dashboard count. Delete only the resource created for this check. Resource cards store metadata as in the original form.
-3. Students and discussions start empty for a new tutor. To test with two existing **development** accounts, substitute their emails in the example below. Run once in a test database. The tutor view reads the student's name, email and preferred language from users.
+2. Add a resource, edit it, reload, and check the dashboard count. Delete only the resource created for this check. Resource cards store metadata as in the original form.
+3. Students and discussions start empty for a new tutor. To test with two existing **development** accounts, substitute their emails in the example below. Run once in a test database. The tutor view reads the latest student_progress language and proficiency when available. Otherwise it uses users.preferred_language and tutor_students.level. The percentage comes from tutor_students.progress.
 
 ```sql
 INSERT INTO tutor_students (tutor_id, student_id, level, progress)

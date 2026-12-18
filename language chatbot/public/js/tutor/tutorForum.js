@@ -40,6 +40,7 @@ function openModal(id) {
   root.querySelector(".forum-close-btn").addEventListener("click", closeModal);
   root.querySelector("form").addEventListener("submit", (e) => {
     e.preventDefault();
+    if (e.currentTarget.querySelector("button").disabled) return;
     const value = root.querySelector("textarea").value.trim();
     if (!value) {
       alert("Please enter a reply.");

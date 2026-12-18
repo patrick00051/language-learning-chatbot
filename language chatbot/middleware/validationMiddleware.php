@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 final class ValidationMiddleware
 {
-    public const LANGUAGES = ['English', 'Spanish', 'French', 'German'];
+    public const LANGUAGES = ['English', 'Spanish', 'French', 'German', 'Arabic'];
     public const GOALS = ['Conversation', 'Grammar', 'Vocabulary', 'Writing'];
     public const SIGNUP_ROLES = ['student', 'tutor'];
 

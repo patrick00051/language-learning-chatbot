@@ -13,7 +13,7 @@ function renderProfile(user) {
     document.getElementById('profile-role').value = user.role.charAt(0).toUpperCase() + user.role.slice(1);
     document.getElementById('preferred-language').value = user.preferredLanguage;
     document.getElementById('learning-goal').value = user.learningGoal;
-    document.getElementById('delete-section').hidden = user.role === 'admin';
+    if (deleteForm) document.getElementById('delete-section').hidden = user.role === 'admin';
     profileForm.hidden = false;
 }
 
@@ -51,11 +51,12 @@ document.getElementById('logout-link').addEventListener('click', async event => 
     event.preventDefault();
     try {
         await apiRequest('auth/logout', 'POST');
+        localStorage.removeItem('user');
         window.location.href = 'Home.html';
     } catch (error) { showMessage(profileStatus, error.message, 'error'); }
 });
 
-deleteForm.addEventListener('submit', async event => {
+deleteForm?.addEventListener('submit', async event => {
     event.preventDefault();
     if (!window.confirm('Permanently delete your account? This cannot be undone.')) return;
     setBusy(deleteForm, true);
