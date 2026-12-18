@@ -1,78 +1,172 @@
-const studentsData = [
-  { id: 1, name: "Sara Ahmed",    email: "sara@example.com",    language: "English", level: "Intermediate", quizzes: [68, 72, 78, 82], sessions: [3, 4, 2, 5, 4, 1, 3], weakArea: "Present perfect" },
-  { id: 2, name: "Omar Hassan",   email: "omar@example.com",    language: "French",  level: "Beginner",     quizzes: [45, 52, 50, 58], sessions: [1, 2, 0, 2, 1, 0, 1], weakArea: "Pronunciation" },
-  { id: 3, name: "Nour Ali",      email: "nour@example.com",    language: "English", level: "Advanced",     quizzes: [88, 91, 87, 94], sessions: [4, 5, 4, 3, 5, 2, 4], weakArea: "Idioms" },
-  { id: 4, name: "Ahmed Mohamed", email: "ahmed@example.com",   language: "German",  level: "Beginner",     quizzes: [38, 42, 47, 45], sessions: [1, 0, 2, 1, 0, 1, 0], weakArea: "Noun cases" },
-  { id: 5, name: "Mariam Adel",   email: "mariam@example.com",  language: "French",  level: "Intermediate", quizzes: [62, 66, 71, 69], sessions: [2, 3, 2, 3, 2, 1, 2], weakArea: "Passé composé" },
-  { id: 6, name: "Youssef Khaled", email: "youssef@example.com", language: "German",  level: "Advanced",     quizzes: [80, 84, 86, 90], sessions: [3, 3, 4, 2, 3, 2, 3], weakArea: "Adjective endings" },
-];
+const $ = s => document.querySelector(s);
+const search = $('#analytics-search');
+const language = $('#analytics-language');
+const levels = ['Beginner', 'Intermediate', 'Advanced'];
 
-const mistakesData = [
-  { language: "English", text: "Present perfect vs past simple", count: 14 },
-  { language: "English", text: "Much vs many", count: 9 },
-  { language: "English", text: "Missing articles (a / the)", count: 8 },
-  { language: "French",  text: "Passé composé vs imparfait", count: 12 },
-  { language: "French",  text: "Gender of nouns", count: 10 },
-  { language: "French",  text: "Silent letters in pronunciation", count: 7 },
-  { language: "German",  text: "Noun cases (der / den / dem)", count: 11 },
-  { language: "German",  text: "Verb position in sentences", count: 8 },
-  { language: "German",  text: "Adjective endings", count: 6 },
-];
+let dashboard = null;
 
-const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const levels = ["Beginner", "Intermediate", "Advanced"];
-const LOW_SCORE = 55; // below this average a student is marked "needs support"
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;',
+  '"': '&quot;', "'": '&#39;'
+}[c]));
 
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const $=s=>document.querySelector(s);
-const sum=a=>a.reduce((t,n)=>t+n,0);
-const avg=a=>a.length?Math.round(sum(a)/a.length):0;
-const quizAvg=s=>avg(s.quizzes);
-const search=$('#analytics-search'), language=$('#analytics-language');
+const number = v => Number(v) || 0;
+const percent = v => Math.min(100, Math.max(0, number(v)));
 
-function barRow(name,percent,valueText,low){
- return `<div class="analytics-bar-row"><span class="analytics-bar-name">${esc(name)}</span><div class="analytics-bar-track"><div class="analytics-bar-fill${low?' low':''}" style="width:${percent}%"></div></div><span class="analytics-bar-value">${esc(valueText)}</span></div>`;
+function barRow(name, width, value, low = false) {
+  return `<div class="analytics-bar-row">
+    <span class="analytics-bar-name">${esc(name)}</span>
+    <div class="analytics-bar-track">
+      <div class="analytics-bar-fill${low ? ' low' : ''}"
+        style="width:${percent(width)}%"></div>
+    </div>
+    <span class="analytics-bar-value">${esc(value)}</span>
+  </div>`;
 }
 
-function render(){
- const q=search.value.toLowerCase(), lang=language.value;
- const list=studentsData.filter(s=>s.name.toLowerCase().includes(q)&&(lang==='All'||s.language===lang));
+// Match backend dates to Monday–Sunday of the current week.
+function weeklyCounts(activity) {
+  const monday = new Date();
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
 
- // summary cards
- $('#sum-students').textContent=list.length;
- $('#sum-quiz').textContent=list.length?avg(list.map(quizAvg))+'%':'–';
- $('#sum-sessions').textContent=sum(list.map(s=>sum(s.sessions)));
- $('#sum-support').textContent=list.filter(s=>quizAvg(s)<LOW_SCORE).length;
+  return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + i);
 
- $('#analytics-empty').hidden=list.length>0;
- $('#analytics-content').hidden=list.length===0;
- if(!list.length)return;
+    const key = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0')
+    ].join('-');
 
- // quiz scores
- $('#quiz-bars').innerHTML=list.map(s=>barRow(s.name,quizAvg(s),quizAvg(s)+'%',quizAvg(s)<LOW_SCORE)).join('');
-
- // learning activity (total sessions per day)
- const perDay=days.map((d,i)=>sum(list.map(s=>s.sessions[i])));
- const maxDay=Math.max(...perDay,1);
- $('#activity-columns').innerHTML=days.map((d,i)=>`<div class="analytics-column"><span class="analytics-column-value">${perDay[i]}</span><div class="analytics-column-bar" style="height:${Math.round(perDay[i]/maxDay*150)}px"></div><span class="analytics-column-day">${d}</span></div>`).join('');
-
- // proficiency levels
- $('#level-bars').innerHTML=levels.map(l=>{const n=list.filter(s=>s.level===l).length;return barRow(l,Math.round(n/list.length*100),n+(n===1?' student':' students'));}).join('');
-
- // common mistakes, only for the languages being shown
- const shownLanguages=[...new Set(list.map(s=>s.language))];
- const mistakes=mistakesData.filter(m=>shownLanguages.includes(m.language)).sort((a,b)=>b.count-a.count).slice(0,5);
- const maxMistake=Math.max(...mistakes.map(m=>m.count),1);
- $('#mistakes').innerHTML=mistakes.map(m=>`<div class="analytics-mistake"><div class="analytics-mistake-top"><span class="analytics-mistake-text"><span class="analytics-mistake-lang">${esc(m.language)}</span>${esc(m.text)}</span><span class="analytics-mistake-count">${m.count} times</span></div><div class="analytics-bar-track"><div class="analytics-bar-fill" style="width:${Math.round(m.count/maxMistake*100)}%"></div></div></div>`).join('');
-
- // table
- $('#analytics-rows').innerHTML=list.map(s=>{
-  const change=s.quizzes[s.quizzes.length-1]-s.quizzes[0];
-  const trend=`<span class="analytics-trend ${change>=0?'up':'down'}">${change>=0?'▲ +':'▼ '}${change} pts</span>`;
-  return `<tr><td><div class="analytics-person"><div class="analytics-avatar">${esc(s.name[0])}</div><strong>${esc(s.name)}</strong></div></td><td>${esc(s.language)}</td><td><span class="analytics-level">${esc(s.level)}</span></td><td><div class="analytics-progress"><div class="analytics-bar-track"><div class="analytics-bar-fill${quizAvg(s)<LOW_SCORE?' low':''}" style="width:${quizAvg(s)}%"></div></div><span>${quizAvg(s)}%</span></div></td><td>${sum(s.sessions)}</td><td>${trend}</td><td>${esc(s.weakArea)}</td></tr>`;
- }).join('');
+    const match = activity.find(a => a.session_day === key);
+    return { day, count: match ? number(match.sessions) : 0 };
+  });
 }
 
-search.addEventListener('input',render);
-language.addEventListener('change',render);
-render();
+function render() {
+  if (!dashboard) return;
+
+  const q = search.value.trim().toLowerCase();
+  const lang = language.value;
+  const progress = dashboard.studentProgress ?? [];
+  const list = progress.filter(s =>
+    String(s.student_name ?? '').toLowerCase().includes(q) &&
+    (lang === 'All' || s.language === lang)
+  );
+
+  const quizById = new Map(
+    (dashboard.quizScores ?? []).map(s => [String(s.student_id), s])
+  );
+  const hasQuiz = s => s.quiz_average !== null &&
+    s.quiz_average !== undefined;
+  const needsPractice = s =>
+    s.needs_practice === true || s.needs_practice === 1 ||
+    s.needs_practice === '1';
+
+  // Summary cards show totals for the tutor.
+  const summary = dashboard.summary ?? {};
+  $('#sum-students').textContent = number(summary.studentsReviewed);
+  $('#sum-quiz').textContent = progress.some(hasQuiz)
+    ? number(summary.averageQuizScore) + '%' : '–';
+  $('#sum-sessions').textContent = number(summary.sessionsThisWeek);
+  $('#sum-support').textContent = number(summary.needSupport);
+
+  $('#analytics-empty').hidden = list.length > 0;
+  $('#analytics-content').hidden = list.length === 0;
+  if (!list.length) return;
+
+  // Quiz scores for the students shown.
+  $('#quiz-bars').innerHTML = list.map(s => {
+    const quiz = quizById.get(String(s.student_id));
+    const score = quiz?.average_score;
+    const available = score !== null && score !== undefined;
+    return barRow(s.student_name, available ? score : 0,
+      available ? number(score) + '%' : 'No quizzes');
+  }).join('');
+
+  // Activity and proficiency charts show the tutor's totals.
+  const days = weeklyCounts(dashboard.weeklyActivity ?? []);
+  const maxDay = Math.max(1, ...days.map(d => d.count));
+  $('#activity-columns').innerHTML = days.map(d =>
+    `<div class="analytics-column">
+      <span class="analytics-column-value">${d.count}</span>
+      <div class="analytics-column-bar"
+        style="height:${Math.round(d.count / maxDay * 150)}px"></div>
+      <span class="analytics-column-day">${d.day}</span>
+    </div>`
+  ).join('');
+
+  const proficiency = dashboard.proficiencyLevels ?? [];
+  const total = proficiency.reduce((n, p) => n + number(p.student_count), 0);
+  $('#level-bars').innerHTML = levels.map(level => {
+    const match = proficiency.find(p =>
+      String(p.proficiency_level).toLowerCase() === level.toLowerCase());
+    const count = number(match?.student_count);
+    return barRow(level, total ? count / total * 100 : 0,
+      count + (count === 1 ? ' student' : ' students'));
+  }).join('');
+
+  const mistakes = (dashboard.commonMistakes ?? []).filter(m =>
+    lang === 'All' || m.language === lang);
+  const maxMistake = Math.max(1, ...mistakes.map(m => number(m.occurrences)));
+  $('#mistakes').innerHTML = mistakes.length ? mistakes.map(m =>
+    `<div class="analytics-mistake">
+      <div class="analytics-mistake-top">
+        <span class="analytics-mistake-text">
+          <span class="analytics-mistake-lang">${esc(m.language)}</span>
+          ${esc(m.mistake_text)}
+        </span>
+        <span class="analytics-mistake-count">${number(m.occurrences)} times</span>
+      </div>
+      <div class="analytics-bar-track">
+        <div class="analytics-bar-fill"
+          style="width:${percent(number(m.occurrences) / maxMistake * 100)}%"></div>
+      </div>
+    </div>`
+  ).join('') : '<p>No mistakes recorded.</p>';
+
+  $('#analytics-rows').innerHTML = list.map(s => {
+    const score = hasQuiz(s) ? number(s.quiz_average) : 0;
+    const trend = s.trend || 'Not enough data';
+    const trendClass = trend === 'Improving' ? 'up' :
+      trend === 'Declining' ? 'down' : '';
+
+    return `<tr>
+      <td><div class="analytics-person">
+        <div class="analytics-avatar">${esc(String(s.student_name ?? '?')[0])}</div>
+        <strong>${esc(s.student_name)}</strong>
+      </div></td>
+      <td>${esc(s.language || '–')}</td>
+      <td><span class="analytics-level">${esc(s.level || '–')}</span></td>
+      <td><div class="analytics-progress">
+        <div class="analytics-bar-track">
+          <div class="analytics-bar-fill" style="width:${percent(score)}%"></div>
+        </div>
+        <span>${hasQuiz(s) ? score + '%' : '–'}</span>
+      </div></td>
+      <td>${number(s.sessions_this_week)}</td>
+      <td><span class="analytics-trend ${trendClass}">${esc(trend)}</span></td>
+      <td>${esc(s.weak_area || (needsPractice(s) ? 'Needs practice' : '–'))}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function loadAnalytics() {
+  try {
+    const response = await apiRequest('tutor/analytics');
+    dashboard = response.data;
+    render();
+  } catch (error) {
+    $('#analytics-content').hidden = true;
+    $('#analytics-empty').hidden = false;
+    $('#analytics-empty').textContent = 'Unable to load tutor analytics.';
+    console.error(error);
+  }
+}
+
+search.addEventListener('input', render);
+language.addEventListener('change', render);
+
+loadAnalytics();

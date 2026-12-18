@@ -65,3 +65,24 @@ try {
     localStorage.removeItem('linguaflow_users');
     localStorage.removeItem('linguaflow_current_user');
 } catch { /* Storage may be disabled; the server session still works. */ }
+
+// ===== LOGOUT =====
+document.addEventListener('click', async function (event) {
+    const logoutLink = event.target.closest('#logout');
+
+    if (!logoutLink) return;
+
+    event.preventDefault();
+
+    try {
+        await apiRequest('auth/logout', 'POST');
+
+        localStorage.removeItem('user');
+        window.location.href = '../frontend/login.html';
+
+    } catch (error) {
+        console.error('Logout failed:', error);
+        alert('Unable to log out. Please try again.');
+    }
+});
+

@@ -289,6 +289,14 @@ async function showMessages() {
     }
 
     $("#mb").innerHTML = rows;
+    // Update pagination information
+const totalPages = Math.max(1, Math.ceil(totalMessages / 20));
+
+$("#pageInfo").textContent =
+  `Page ${currentPage} of ${totalPages}`;
+
+$("#prevPage").disabled = currentPage <= 1;
+$("#nextPage").disabled = currentPage >= totalPages;
 
   } catch (error) {
     $("#mb").innerHTML = `
@@ -334,6 +342,23 @@ $("#mq").oninput = () => {
 $("#mr").onchange = () => {
   currentPage = 1;
   showMessages();
+};
+// Previous page
+$("#prevPage").onclick = () => {
+  if (currentPage > 1) {
+    currentPage--;
+    showMessages();
+  }
+};
+
+// Next page
+$("#nextPage").onclick = () => {
+  const totalPages = Math.ceil(totalMessages / 20);
+
+  if (currentPage < totalPages) {
+    currentPage++;
+    showMessages();
+  }
 };
 
 
@@ -469,6 +494,7 @@ async function render() {
     const result = await apiRequest("admin/forum");
 
     rooms = result.data.rooms;
+    showRoomFilter();
 
     await showStats();
     await showReports();

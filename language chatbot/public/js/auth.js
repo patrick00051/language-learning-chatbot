@@ -29,15 +29,25 @@ function getUser() {
     }
 }
 
-function logout() {
-    localStorage.removeItem("user");
 
-    if (DEV_MODE) {
-        location.reload();
-    } else {
-        location.href = ROOT + LOGIN_PAGE;
+async function logout() {
+    try {
+        if (!DEV_MODE) {
+            await apiRequest("auth/logout", "POST");
+        }
+    } catch (error) {
+        console.error("Logout request failed:", error);
+    } finally {
+        localStorage.removeItem("user");
+
+        if (DEV_MODE) {
+            location.reload();
+        } else {
+            location.href = ROOT + LOGIN_PAGE;
+        }
     }
 }
+
 
 function requireRole(allowedRoles) {
     let user = getUser();
