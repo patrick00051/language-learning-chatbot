@@ -1,0 +1,23 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# AI configuration containing API keys
+backend/config/ai.php
+
+# Dependencies
+vendor/
+node_modules/
+
+# XAMPP / temporary files
+*.log
+*.tmp
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
