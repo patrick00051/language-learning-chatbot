@@ -55,7 +55,6 @@ async function apiRequest(route, method = 'GET', body) {
 
     return result;
 }
-
 function setBusy(form, busy) {
     form.querySelectorAll('button[type="submit"]').forEach(button => { button.disabled = busy; });
 }
