@@ -145,31 +145,87 @@ function displayVocabulary(vocabulary) {
 }
 
 
+// ===== LOAD CONVERSATION HISTORY =====
+
+async function loadConversationHistory() {
+    const panel = $("#history");
+
+    try {
+        const result = await api("chatbot/conversations");
+
+        const conversations = result.conversations || [];
+
+        panel.innerHTML = "";
+
+        if (conversations.length === 0) {
+            panel.innerHTML =
+                '<p class="empty">No previous conversations.</p>';
+
+            return conversations;
+        }
+
+        conversations.forEach((conversation) => {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "btn ghost";
+            button.style.width = "100%";
+            button.style.textAlign = "left";
+            button.style.marginBottom = "8px";
+
+            button.textContent =
+                conversation.title || "New Conversation";
+
+            if (Number(conversation.id) === Number(conversationId)) {
+                button.classList.add("active");
+            }
+
+            button.onclick = () => {
+                openConversation(conversation.id);
+            };
+
+            panel.append(button);
+        });
+
+        return conversations;
+
+    } catch (error) {
+        panel.innerHTML =
+            '<p class="empty">Could not load conversation history.</p>';
+
+        return null;
+    }
+}
+
 
 // ===== CREATE CONVERSATION =====
+
 
 async function createConversation() {
     const result = await api("chatbot/conversations", {
         method: "POST",
-        body: {}
+        body: {
+            language: study.lang
+        }
     });
 
     conversationId = result.conversation_id;
 
-    return conversationId;
+    return result;
 }
+
 
 
 // ===== LOAD CONVERSATION MESSAGES =====
 
-async function loadMessages() {
+async function loadMessages(id) {
     const result = await api(
-        "chatbot/messages?id=" + conversationId
+        "chatbot/messages?id=" + id
     );
 
     $("#msgs").innerHTML = "";
 
-    const messages = result.messages || result;
+    const messages = result.messages || [];
 
     messages.forEach((message) => {
         addMsg(
@@ -180,6 +236,34 @@ async function loadMessages() {
 }
 
 
+// ===== OPEN OLD CONVERSATION =====
+
+async function openConversation(id) {
+    if (sending) return;
+
+    conversationId = Number(id);
+
+    $("#msgs").innerHTML = "";
+
+    clearLearningPanels();
+
+    addMsg("Loading conversation...", "bot typing");
+
+    await loadConversationHistory();
+
+    try {
+        await loadMessages(conversationId);
+
+    } catch (error) {
+        $("#msgs").innerHTML = "";
+        addMsg(
+            error.message || "Could not load this conversation.",
+            "bot"
+        );
+    }
+}
+
+
 // ===== NEW CHAT =====
 
 async function newChat() {
@@ -187,21 +271,18 @@ async function newChat() {
 
     $("#msgs").innerHTML = "";
     clearLearningPanels();
-
     conversationId = null;
 
     addMsg("Creating a new conversation...", "bot typing");
 
     try {
-        await createConversation();
+        const result = await createConversation();
 
         $("#msgs").innerHTML = "";
 
-        addMsg(
-            "Hello! I'm your " + study.lang +
-            " language-learning tutor. Let's practice together!",
-            "bot"
-        );
+        addMsg(result.greeting, "bot");
+
+        await loadConversationHistory();
 
     } catch (error) {
         $("#msgs").innerHTML = "";
@@ -211,7 +292,6 @@ async function newChat() {
 
 
 // ===== SEND MESSAGE TO AI =====
-
 
 async function sendMessage() {
     if (sending) return;
@@ -253,6 +333,8 @@ async function sendMessage() {
             displayCorrections(result.corrections);
             displayVocabulary(result.vocabulary);
 
+            await loadConversationHistory();
+
         } else {
             addMsg("The AI did not return a response.", "bot");
         }
@@ -272,7 +354,6 @@ async function sendMessage() {
 }
 
 
-
 // ===== BUTTON EVENTS =====
 
 $("#go").onclick = sendMessage;
@@ -289,5 +370,21 @@ $("#new").onclick = newChat;
 
 // ===== INITIALIZE CHATBOT =====
 
-clearLearningPanels();
-newChat();
+async function initializeChatbot() {
+    clearLearningPanels();
+
+    const conversations = await loadConversationHistory();
+
+    if (conversations === null) {
+        addMsg("Could not load your conversations. Please refresh the page.", "bot");
+        return;
+    }
+
+    if (conversations.length > 0) {
+        await openConversation(conversations[0].id);
+    } else {
+        await newChat();
+    }
+}
+
+initializeChatbot();
