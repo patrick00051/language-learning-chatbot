@@ -5,6 +5,7 @@ const deleteForm = document.getElementById('delete-form');
 const profileStatus = document.getElementById('profile-status');
 
 function renderProfile(user) {
+    if (user.role === 'tutor') mountTutorNavigation('Profile');
     document.getElementById('tutor-link').hidden = user.role !== 'tutor';
     document.getElementById('profile-heading').textContent = user.name + "'s Profile";
     document.getElementById('profile-avatar').textContent = Array.from(user.name)[0].toUpperCase();

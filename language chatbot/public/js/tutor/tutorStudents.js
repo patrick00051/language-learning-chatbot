@@ -17,7 +17,10 @@ function render() {
         `<tr><td><div class="students-person"><div class="students-avatar">${esc(s.name[0])}</div><div class="students-person-info"><strong>${esc(s.name)}</strong><small>${esc(s.email)}</small></div></div></td><td>${esc(s.language)}</td><td><span class="students-level">${esc(s.level)}</span></td><td><div class="students-progress"><div class="students-progress-track"><div class="students-progress-fill" style="width:${s.progress}%"></div></div><span>${s.progress}%</span></div></td><td><button class="students-details-btn" data-id="${s.id}">View Details</button></td></tr>`,
     )
     .join("");
-  document.querySelector("#student-empty").hidden = filtered.length > 0;
+  const empty = document.querySelector("#student-empty");
+  empty.hidden = filtered.length > 0;
+  empty.textContent = studentsData.length ? "No students match these filters."
+    : "No active students assigned yet. Ask your administrator to check your assignments.";
 }
 function closeModal() {
   root.innerHTML = "";

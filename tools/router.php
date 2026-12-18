@@ -8,7 +8,7 @@ if ($uri === '/index.php') {
 }
 if (preg_match('~^/frontend/(Home|Login|Signup|Profile|TutorDashboard|TutorResources|TutorStudents|TutorForum)\.html$~D',$uri)) {
     $html=file_get_contents(dirname(__DIR__).'/language chatbot/public'.$uri);
-    echo str_replace(['<a href="../tutor/tutor-analytics.html">Analytics</a>','<option value="student">Student</option>'],'',$html);
+    echo str_replace(['<body', '<option value="student">Student</option>'], ['<body data-preview="true"', ''], $html);
     exit;
 }
 if (preg_match('~^/(css|js)/(tutor/)?[a-zA-Z0-9_-]+\.(css|js)$~D',$uri)) return false;

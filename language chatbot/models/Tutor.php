@@ -13,12 +13,12 @@ final class Tutor {
     public function dashboard(): array {
         $recent = $this->query('SELECT u.name,u.preferred_language AS language,p.title AS question,p.created_at AS time
             FROM tutor_posts p JOIN tutor_students s ON s.id=p.enrollment_id JOIN users u ON u.id=s.student_id
-            WHERE s.tutor_id=? ORDER BY p.created_at DESC,p.id DESC LIMIT 3')->fetchAll();
+            WHERE s.tutor_id=? AND u.role=\'student\' AND u.status=\'active\' ORDER BY p.created_at DESC,p.id DESC LIMIT 3')->fetchAll();
         return [
-            'students' => (int)$this->query('SELECT COUNT(*) FROM tutor_students WHERE tutor_id=?')->fetchColumn(),
+            'students' => (int)$this->query('SELECT COUNT(*) FROM tutor_students s JOIN users u ON u.id=s.student_id WHERE s.tutor_id=? AND u.role=\'student\' AND u.status=\'active\'')->fetchColumn(),
             'resources' => (int)$this->query('SELECT COUNT(*) FROM tutor_resources WHERE tutor_id=?')->fetchColumn(),
             'discussions' => (int)$this->query('SELECT COUNT(*) FROM tutor_posts p JOIN tutor_students s
-                ON s.id=p.enrollment_id JOIN users u ON u.id=s.student_id WHERE s.tutor_id=?')->fetchColumn(),
+                ON s.id=p.enrollment_id JOIN users u ON u.id=s.student_id WHERE s.tutor_id=? AND u.role=\'student\' AND u.status=\'active\'')->fetchColumn(),
             'recent' => $recent
         ];
     }
@@ -27,7 +27,7 @@ final class Tutor {
         return $this->query('SELECT u.id,u.name,u.email,COALESCE(sp.language,u.preferred_language) AS language,COALESCE(sp.proficiency_level,s.level) AS level,s.progress
             FROM tutor_students s JOIN users u ON u.id=s.student_id LEFT JOIN student_progress sp ON sp.id=(SELECT x.id FROM student_progress x
             WHERE x.student_id=u.id ORDER BY x.updated_at DESC,x.id DESC LIMIT 1)
-            WHERE s.tutor_id=? AND u.role=\'student\' ORDER BY u.name')->fetchAll();
+            WHERE s.tutor_id=? AND u.role=\'student\' AND u.status=\'active\' ORDER BY u.name')->fetchAll();
     }
 
     public function resources(): array {
@@ -63,7 +63,7 @@ final class Tutor {
         $rows = $this->query('SELECT p.id,u.name AS student,u.preferred_language AS language,p.title,p.message,
             p.created_at AS date,c.body FROM tutor_posts p JOIN tutor_students s ON s.id=p.enrollment_id JOIN users u ON u.id=s.student_id
             LEFT JOIN tutor_comments c ON c.post_id=p.id
-            WHERE s.tutor_id=? ORDER BY p.created_at DESC,p.id DESC,c.id');
+            WHERE s.tutor_id=? AND u.role=\'student\' AND u.status=\'active\' ORDER BY p.created_at DESC,p.id DESC,c.id');
         $posts = [];
         foreach ($rows as $row) {
             $body = $row['body'];
@@ -79,8 +79,8 @@ final class Tutor {
 
     public function reply(int $id, string $body): bool {
         $stmt = $this->db->prepare('INSERT INTO tutor_comments(post_id,body)
-            SELECT p.id,? FROM tutor_posts p JOIN tutor_students s ON p.enrollment_id=s.id
-            WHERE s.tutor_id=? AND p.id=?');
+            SELECT p.id,? FROM tutor_posts p JOIN tutor_students s ON p.enrollment_id=s.id JOIN users u ON u.id=s.student_id
+            WHERE s.tutor_id=? AND u.role=\'student\' AND u.status=\'active\' AND p.id=?');
         $stmt->execute([$body, $this->id, $id]);
         return $stmt->rowCount() === 1;
     }

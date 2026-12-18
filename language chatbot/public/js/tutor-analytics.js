@@ -174,13 +174,3 @@ search.addEventListener('input', render);
 language.addEventListener('change', render);
 
 loadAnalytics();
-
-const menu = $('#menu');
-function toggleSidebar(open) {
-  $('#side').classList.toggle('expanded', open);
-  menu.setAttribute('aria-expanded', String(open));
-}
-menu.addEventListener('click', () => toggleSidebar(menu.getAttribute('aria-expanded') !== 'true'));
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') toggleSidebar(false);
-});
