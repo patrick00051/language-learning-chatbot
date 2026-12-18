@@ -1,12 +1,4 @@
 let resources = [];
-const esc = (s) =>
-  String(s).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
 const grid = document.querySelector("#resources-grid"),
   search = document.querySelector("#resource-search"),
   language = document.querySelector("#resource-language"),
@@ -27,45 +19,84 @@ function render() {
   grid.innerHTML = shown
     .map(
       (r) =>
-        `<div class="resource-item"><div class="resource-item-top"><span class="resource-type">${esc(r.type)}</span><span class="resource-language">${esc(r.language)}</span></div><h3>${esc(r.title)}</h3><p>${esc(r.description)}</p><div class="resource-item-bottom"><span class="resource-level">${esc(r.level)}</span><button class="resource-delete-btn" data-id="${r.id}">Delete</button></div></div>`,
+        `<div class="resource-item"><div class="resource-item-top"><span class="resource-type">${esc(r.type)}</span><span class="resource-language">${esc(r.language)}</span></div><h3>${esc(r.title)}</h3><p>${esc(r.description)}</p><div class="resource-item-bottom"><span class="resource-level">${esc(r.level)}</span><div class="resource-actions"><button class="resource-edit-btn" data-id="${r.id}">Edit</button><button class="resource-delete-btn" data-id="${r.id}">Delete</button></div></div></div>`,
     )
     .join("");
   document.querySelector("#resource-empty").hidden = shown.length > 0;
 }
+
+let returnFocus;
 function closeModal() {
-  root.innerHTML = "";
+  root.replaceChildren();
+  returnFocus?.focus();
 }
-function openModal() {
-  root.innerHTML = `<div class="resource-modal-overlay"><div class="resource-modal" role="dialog" aria-modal="true" aria-label="Add resource"><h2>Add New Resource</h2><p>Enter the details of your learning material.</p><form id="resource-form"><label for="new-title">Resource Title</label><input id="new-title" name="title" required placeholder="Enter resource title"><label for="new-language">Language</label><select id="new-language" name="language"><option>English</option><option>French</option><option>German</option><option>Spanish</option></select><label for="new-type">Resource Type</label><select id="new-type" name="type"><option>PDF</option><option>Video</option><option>Exercise</option></select><label for="new-level">Level</label><select id="new-level" name="level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select><label for="new-description">Description</label><textarea id="new-description" name="description" rows="3" placeholder="Write a short description"></textarea><div class="resource-form-actions"><button type="button" class="resource-cancel-btn">Cancel</button><button type="submit" class="resources-add-btn">Add Resource</button></div></form></div></div>`;
+function openModal(resource = null) {
+  returnFocus = document.activeElement;
+  const template = document.querySelector("#resource-editor");
+  root.replaceChildren(template.content.cloneNode(true));
+  const form = root.querySelector("form");
+  const submit = form.querySelector("[type=submit]");
+  const title = form.elements.namedItem("title");
+  if (resource) {
+    root
+      .querySelector(".resource-modal")
+      .setAttribute("aria-label", "Edit resource");
+    root.querySelector("h2").textContent = "Edit Resource";
+    submit.textContent = "Save Changes";
+    for (const key of ["title", "language", "type", "level", "description"]) {
+      form.elements.namedItem(key).value = resource[key];
+    }
+  }
+  title.focus();
+  title.addEventListener("input", () => title.setCustomValidity(""));
   root
     .querySelector(".resource-modal-overlay")
     .addEventListener("click", (e) => {
       if (e.target === e.currentTarget) closeModal();
     });
-  root
+  form
     .querySelector(".resource-cancel-btn")
     .addEventListener("click", closeModal);
-  root.querySelector("form").addEventListener("submit", (e) => {
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    if (!String(f.get("title")).trim()) return;
-    const form = e.currentTarget;
+    if (submit.disabled) return;
+    if (!title.value.trim()) {
+      title.setCustomValidity("Enter a resource title.");
+      title.reportValidity();
+      return;
+    }
+    const data = Object.fromEntries(new FormData(form));
+    if (resource) data.id = Number(resource.id);
     runTutor(async () => {
-      resources = await tutorApi("add", Object.fromEntries(f));
-      if (root.contains(form)) closeModal();
+      resources = await tutorApi(resource ? "update" : "add", data);
+      if (root.contains(form)) {
+        closeModal();
+        search.value = "";
+        language.value = "All";
+      }
       render();
-    }, form.querySelector("[type=submit]"));
+    }, submit);
   });
 }
-document.querySelector("#open-resource").addEventListener("click", openModal);
+document
+  .querySelector("#open-resource")
+  .addEventListener("click", () => openModal());
 grid.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-id]");
-  if (b) {
-    if (confirm("Delete this resource?"))
-      runTutor(async () => {
-        resources = await tutorApi("delete", { id: Number(b.dataset.id) });
-        render();
-      }, b);
+  const button = e.target.closest("button[data-id]");
+  if (!button) return;
+  const id = Number(button.dataset.id);
+  const resource = resources.find((item) => Number(item.id) === id);
+  if (!resource) return;
+  if (button.matches(".resource-edit-btn")) {
+    openModal(resource);
+  } else if (
+    button.matches(".resource-delete-btn") &&
+    confirm("Delete this resource?")
+  ) {
+    runTutor(async () => {
+      resources = await tutorApi("delete", { id });
+      render();
+    }, button);
   }
 });
 search.addEventListener("input", render);

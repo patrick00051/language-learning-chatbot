@@ -1,12 +1,4 @@
 let studentsData = [];
-const esc = (s) =>
-  String(s).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
 const rows = document.querySelector("#student-rows"),
   search = document.querySelector("#student-search"),
   language = document.querySelector("#student-language"),

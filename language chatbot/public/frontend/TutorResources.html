@@ -14,8 +14,8 @@
         <a href="TutorDashboard.html">Dashboard</a
         ><a href="TutorStudents.html">Students</a
         ><a href="TutorResources.html">Resources</a
-        ><a href="TutorForum.html">Forum</a>
-      <a href="Profile.html">Profile</a></div>
+        ><a href="TutorForum.html">Forum</a> <a href="Profile.html">Profile</a>
+      </div>
     </nav>
     <main class="resources-page">
       <div class="resources-container">
@@ -55,7 +55,8 @@
                 <option value="All">All Languages</option>
                 <option>English</option>
                 <option>French</option>
-                <option>German</option><option>Spanish</option>
+                <option>German</option>
+                <option>Spanish</option>
               </select>
             </div>
           </div>
@@ -66,6 +67,58 @@
         </div>
       </div>
       <div id="resource-modal-root"></div>
+      <template id="resource-editor"
+        ><div class="resource-modal-overlay">
+          <div
+            class="resource-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Add resource"
+          >
+            <h2>Add New Resource</h2>
+            <p>Enter the details of your learning material.</p>
+            <form id="resource-form">
+              <label for="new-title">Resource Title</label
+              ><input
+                id="new-title"
+                name="title"
+                maxlength="180"
+                required
+                placeholder="Enter resource title"
+              /><label for="new-language">Language</label
+              ><select id="new-language" name="language">
+                <option>English</option>
+                <option>French</option>
+                <option>German</option>
+                <option>Spanish</option></select
+              ><label for="new-type">Resource Type</label
+              ><select id="new-type" name="type">
+                <option>PDF</option>
+                <option>Video</option>
+                <option>Exercise</option></select
+              ><label for="new-level">Level</label
+              ><select id="new-level" name="level">
+                <option>Beginner</option>
+                <option>Intermediate</option>
+                <option>Advanced</option></select
+              ><label for="new-description">Description</label
+              ><textarea
+                id="new-description"
+                name="description"
+                maxlength="2000"
+                rows="3"
+                placeholder="Write a short description"
+              ></textarea>
+              <div class="resource-form-actions">
+                <button type="button" class="resource-cancel-btn">Cancel</button
+                ><button type="submit" class="resources-add-btn">
+                  Add Resource
+                </button>
+              </div>
+            </form>
+          </div>
+        </div></template
+      >
     </main>
     <script src="../js/main.js"></script>
     <script src="../js/tutor/tutorApi.js"></script>

@@ -358,3 +358,27 @@
     padding: 20px;
   }
 }
+
+.resource-item-bottom,
+.resource-actions {
+  flex-wrap: wrap;
+}
+.resource-actions {
+  display: flex;
+  gap: 8px;
+}
+.resource-edit-btn {
+  background: #f4f0ff;
+  color: #5234ad;
+  border: 1px solid #d9cdfb;
+  border-radius: 8px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+.resource-edit-btn:hover {
+  background: #e9e1ff;
+}
+.resource-item {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

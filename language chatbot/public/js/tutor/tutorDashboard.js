@@ -1,11 +1,3 @@
-const escapeHTML = (s) =>
-  String(s).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
 runTutor(async () => {
   const info = await tutorApi("dashboard");
   const recentQuestions = info.recent;
@@ -24,7 +16,7 @@ runTutor(async () => {
     recentQuestions
       .map(
         (q) =>
-          `<div class="tutor-question"><div class="tutor-avatar">${escapeHTML(q.name[0])}</div><div class="tutor-question-body"><strong>${escapeHTML(q.name)}</strong><p>${escapeHTML(q.question)}</p><small>${escapeHTML(q.language)} · ${escapeHTML(q.time)}</small></div></div>`,
+          `<div class="tutor-question"><div class="tutor-avatar">${esc(q.name[0])}</div><div class="tutor-question-body"><strong>${esc(q.name)}</strong><p>${esc(q.question)}</p><small>${esc(q.language)} · ${esc(q.time)}</small></div></div>`,
       )
       .join("") || "No questions yet.";
 });

@@ -38,6 +38,21 @@ final class Tutor {
             VALUES (?,?,?,?,?,?)', $fields);
     }
 
+    public function update(int $id, array $fields): bool
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE tutor_resources SET title=?, language=?, type=?, level=?, description=?
+             WHERE tutor_id=? AND id=?'
+        );
+        $stmt->execute([...$fields, $this->id, $id]);
+        if ($stmt->rowCount() > 0) return true;
+
+        // MySQL reports zero changes when saving identical values.
+        return (bool) $this->query(
+            'SELECT 1 FROM tutor_resources WHERE tutor_id=? AND id=?', [$id]
+        )->fetchColumn();
+    }
+
     public function delete(int $id): bool {
         return $this->query('DELETE FROM tutor_resources WHERE tutor_id=? AND id=?', [$id])->rowCount() === 1;
     }

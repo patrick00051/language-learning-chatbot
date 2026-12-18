@@ -1,17 +1,9 @@
 let discussions = [];
-const esc = (s) =>
-  String(s).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
 const list = document.querySelector("#forum-list"),
   search = document.querySelector("#forum-search"),
   filter = document.querySelector("#forum-filter"),
   root = document.querySelector("#forum-modal-root");
-let selectedId = null;
+
 function render() {
   const answered = discussions.filter((d) => d.replies.length > 0).length;
   document.querySelector("#total-discussions").textContent = discussions.length;
@@ -37,13 +29,11 @@ function render() {
 }
 function closeModal() {
   root.innerHTML = "";
-  selectedId = null;
 }
 function openModal(id) {
-  selectedId = id;
   const d = discussions.find((x) => Number(x.id) === id);
   if (!d) return;
-  root.innerHTML = `<div class="forum-modal-overlay"><div class="forum-modal" role="dialog" aria-modal="true" aria-label="Discussion details"><div class="forum-modal-header"><div><span class="forum-language">${esc(d.language)}</span><h2>${esc(d.title)}</h2><p>Asked by ${esc(d.student)} · ${esc(d.date)}</p></div><button class="forum-close-btn" aria-label="Close discussion">×</button></div><div class="forum-question"><strong>${esc(d.student)}</strong><p>${esc(d.message)}</p></div><h3 class="forum-replies-title">Replies (${d.replies.length})</h3>${d.replies.length ? d.replies.map((r) => `<div class="forum-reply-item"><strong>${esc(r.author)}</strong><p>${esc(r.text)}</p></div>`).join("") : '<p class="forum-no-replies">No replies yet. Be the first to answer!</p>'}<form class="forum-reply-form"><label for="forum-reply">Write a Reply</label><textarea id="forum-reply" rows="4" placeholder="Type your answer here..." required></textarea><button type="submit" class="forum-submit-btn">Post Reply</button></form></div></div>`;
+  root.innerHTML = `<div class="forum-modal-overlay"><div class="forum-modal" role="dialog" aria-modal="true" aria-label="Discussion details"><div class="forum-modal-header"><div><span class="forum-language">${esc(d.language)}</span><h2>${esc(d.title)}</h2><p>Asked by ${esc(d.student)} · ${esc(d.date)}</p></div><button class="forum-close-btn" aria-label="Close discussion">×</button></div><div class="forum-question"><strong>${esc(d.student)}</strong><p>${esc(d.message)}</p></div><h3 class="forum-replies-title">Replies (${d.replies.length})</h3>${d.replies.length ? d.replies.map((r) => `<div class="forum-reply-item"><strong>${esc(r.author)}</strong><p>${esc(r.text)}</p></div>`).join("") : '<p class="forum-no-replies">No replies yet. Be the first to answer!</p>'}<form class="forum-reply-form"><label for="forum-reply">Write a Reply</label><textarea id="forum-reply" maxlength="3000" rows="4" placeholder="Type your answer here..." required></textarea><button type="submit" class="forum-submit-btn">Post Reply</button></form></div></div>`;
   root.querySelector(".forum-modal-overlay").addEventListener("click", (e) => {
     if (e.target === e.currentTarget) closeModal();
   });
@@ -51,7 +41,10 @@ function openModal(id) {
   root.querySelector("form").addEventListener("submit", (e) => {
     e.preventDefault();
     const value = root.querySelector("textarea").value.trim();
-    if (!value) return;
+    if (!value) {
+      alert("Please enter a reply.");
+      return;
+    }
     const form = e.currentTarget;
     runTutor(async () => {
       discussions = await tutorApi("reply", { id, text: value });
