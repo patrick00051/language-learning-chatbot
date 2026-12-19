@@ -1,4 +1,3 @@
-
 // Documents page (SR-U1 to SR-U3), using resources stored in the backend database.
 
 const API_BASE = "../../api/";
