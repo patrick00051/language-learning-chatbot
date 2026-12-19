@@ -1,2 +1,15 @@
-RewriteEngine On
-RewriteRule ^api/ index.php [L,QSA]
+# Enable URL rewriting
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Protect internal project folders
+    RewriteRule ^(?:config|models|controllers|routes|middleware|utils|database|tests|docs|services|data)(?:/|$) - [F,L,NC]
+
+    # Send API requests to the public index.php
+    RewriteRule ^api/?(.*)$ public/index.php?route=api/$1 [L,QSA]
+</IfModule>
+
+# Protect hidden and sensitive files
+<FilesMatch "(^\.|\.(sql|ini|log)$|^README\.md$)">
+    Require all denied
+</FilesMatch>

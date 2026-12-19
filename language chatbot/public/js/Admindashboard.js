@@ -1,113 +1,87 @@
 // ===== PAGE SETUP =====
 const currentUser = requireRole(["admin"]);
 
-// Show who is logged in
 const who = document.getElementById("who");
+if (who && currentUser) who.textContent = currentUser.name;
 
-if (who && currentUser) {
-  who.textContent = currentUser.name;
-}
-
-// Log out
 const logoutButton = document.getElementById("logout");
-
 if (logoutButton) {
   logoutButton.addEventListener("click", function (event) {
     event.preventDefault();
-
-    localStorage.removeItem("linguaflow_current_user");
     logout();
   });
 }
 
-// Open and close the sidebar from the menu button (small screens)
 const menuButton = document.getElementById("menu");
-
 if (menuButton) {
   menuButton.addEventListener("click", function () {
     document.getElementById("side").classList.toggle("open");
   });
 }
 
-
 // ===== COLORS (same as the stylesheet) =====
 const GREEN = "#0f766e";
 const ORANGE = "#d97706";
 const GRAY = "#475569";
 
-
-// ===== HELPERS =====
-
-// Count how many users match a rule, e.g. countUsers(u => u.role === "tutor")
-function countUsers(rule) {
-  return USERS.filter(rule).length;
-}
-
-// Add up all the numbers in a list
-function sum(numbers) {
-  return numbers.reduce((total, n) => total + n, 0);
-}
-
-
-// ===== STAT CARDS =====
-const stats = [
-  ["Total users", USERS.length],
-  ["Active students", countUsers((u) => u.role === "student" && u.status === "active")],
-  ["Tutors", countUsers((u) => u.role === "tutor")],
-  ["Chatbot conversations", sum(ACTIVITY.chats)]
-];
-
-let cardsHtml = "";
-
-for (const [label, value] of stats) {
-  cardsHtml += `<div class="card stat"><b>${value}</b><span>${label}</span></div>`;
-}
-
-document.getElementById("stats").innerHTML = cardsHtml;
-
-
-// ===== RECENT ACTIVITY LIST =====
-let activityHtml = "";
-
-for (const item of RECENT) {
-  activityHtml += `<li>${item}</li>`;
-}
-
-document.getElementById("act").innerHTML = activityHtml;
-
-
-// ===== CHART 1: conversations over time (line) =====
-new Chart(document.getElementById("c1"), {
-  type: "line",
-  data: {
-    labels: ACTIVITY.labels,
-    datasets: [{
-      label: "Conversations",
-      data: ACTIVITY.chats,
-      borderColor: GREEN,
-      backgroundColor: "rgba(15,118,110,.15)",
-      fill: true,
-      tension: 0.3
-    }]
-  },
-  options: {
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false } }
+// ===== LOAD AND DRAW =====
+async function loadDashboard() {
+  let data;
+  try {
+    data = await api("/admin/dashboard");
+  } catch (e) {
+    showError(e);
+    return;
   }
-});
 
+  // Stat cards
+  const s = data.stats;
+  const stats = [
+    ["Total users", s.total_users],
+    ["Active students", s.active_students],
+    ["Tutors", s.tutors],
+    ["Chatbot conversations", s.conversations_week]
+  ];
+  let cardsHtml = "";
+  for (const [label, value] of stats) {
+    cardsHtml += `<div class="card stat"><b>${value}</b><span>${label}</span></div>`;
+  }
+  document.getElementById("stats").innerHTML = cardsHtml;
 
-// ===== CHART 2: users by role (doughnut) =====
-const roles = ["student", "tutor", "admin"];
+  // Recent activity
+  document.getElementById("act").innerHTML = data.activity.length
+    ? data.activity.map((text) => `<li>${escapeHtml(text)}</li>`).join("")
+    : "<li>No activity yet.</li>";
 
-new Chart(document.getElementById("c2"), {
-  type: "doughnut",
-  data: {
-    labels: ["Students", "Tutors", "Admins"],
-    datasets: [{
-      data: roles.map((role) => countUsers((u) => u.role === role)),
-      backgroundColor: [GREEN, ORANGE, GRAY]
-    }]
-  },
-  options: { maintainAspectRatio: false }
-});
+  // Chart 1: conversations over the last 7 days (line)
+  new Chart(document.getElementById("c1"), {
+    type: "line",
+    data: {
+      labels: data.chart.labels,
+      datasets: [{
+        label: "Conversations",
+        data: data.chart.chats,
+        borderColor: GREEN,
+        backgroundColor: "rgba(15,118,110,.15)",
+        fill: true,
+        tension: 0.3
+      }]
+    },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  });
+
+  // Chart 2: users by role (doughnut)
+  new Chart(document.getElementById("c2"), {
+    type: "doughnut",
+    data: {
+      labels: ["Students", "Tutors", "Admins"],
+      datasets: [{
+        data: [data.roles.student, data.roles.tutor, data.roles.admin],
+        backgroundColor: [GREEN, ORANGE, GRAY]
+      }]
+    },
+    options: { maintainAspectRatio: false }
+  });
+}
+
+loadDashboard();

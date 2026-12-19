@@ -1,3 +1,4 @@
+
 .forum-page {
   min-height: 100vh;
   background: #f3f6f5;
@@ -9,17 +10,12 @@
   margin: 0 auto;
 }
 
-
-/* =========================
-   PAGE HEADING
-========================= */
-
 .forum-heading {
   margin-bottom: 30px;
 }
 
 .forum-label {
-  color: #0f766e !important;
+  color: var(--primary) !important;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -27,19 +23,14 @@
 }
 
 .forum-heading h1 {
-  color: #17212b;
+  color: var(--text);
   font-size: 32px;
   margin-bottom: 8px;
 }
 
 .forum-heading > p:last-child {
-  color: #64748b;
+  color: var(--muted);
 }
-
-
-/* =========================
-   SUMMARY CARDS
-========================= */
 
 .forum-summary {
   display: grid;
@@ -50,8 +41,8 @@
 
 .forum-summary-card {
   background: white;
-  border: 1px solid #dde5e3;
-  border-radius: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -59,24 +50,19 @@
 }
 
 .forum-summary-card span {
-  color: #64748b;
+  color: var(--muted);
   font-size: 14px;
 }
 
 .forum-summary-card strong {
-  color: #17212b;
+  color: var(--text);
   font-size: 30px;
 }
 
-
-/* =========================
-   MAIN FORUM CARD
-========================= */
-
 .forum-main-card {
   background: white;
-  border: 1px solid #dde5e3;
-  border-radius: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   padding: 26px;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.02);
 }
@@ -90,20 +76,15 @@
 }
 
 .forum-card-header h2 {
-  color: #17212b;
+  color: var(--text);
   font-size: 21px;
   margin-bottom: 6px;
 }
 
 .forum-card-header p {
-  color: #64748b;
+  color: var(--muted);
   font-size: 14px;
 }
-
-
-/* =========================
-   SEARCH AND FILTERS
-========================= */
 
 .forum-filters {
   display: flex;
@@ -113,8 +94,8 @@
 .forum-filters input,
 .forum-filters select {
   background: white;
-  color: #17212b;
-  border: 1px solid #dde5e3;
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: 9px;
   padding: 12px 14px;
   font-size: 14px;
@@ -123,13 +104,8 @@
 
 .forum-filters input:focus,
 .forum-filters select:focus {
-  border-color: #0f766e;
+  border-color: var(--primary);
 }
-
-
-/* =========================
-   DISCUSSION LIST
-========================= */
 
 .forum-list {
   display: flex;
@@ -141,29 +117,24 @@
   display: flex;
   align-items: flex-start;
   gap: 16px;
-  border: 1px solid #dde5e3;
-  border-radius: 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   padding: 22px;
   background: white;
 }
 
 .forum-item:hover {
-  border-color: #99d5ce;
-  box-shadow: 0 5px 16px rgba(15, 118, 110, 0.08);
+  border-color: var(--border);
+  box-shadow: 0 5px 16px rgba(11,46,43, 0.05);
 }
-
-
-/* =========================
-   STUDENT AVATAR
-========================= */
 
 .forum-avatar {
   width: 46px;
   height: 46px;
   min-width: 46px;
   border-radius: 50%;
-  background: #e2f3f0;
-  color: #0f766e;
+  background: var(--primary-light);
+  color: var(--primary);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -176,11 +147,6 @@
   min-width: 0;
 }
 
-
-/* =========================
-   DISCUSSION DETAILS
-========================= */
-
 .forum-item-top {
   display: flex;
   justify-content: space-between;
@@ -190,33 +156,28 @@
 }
 
 .forum-student {
-  color: #17212b;
+  color: var(--text);
   font-weight: 700;
   font-size: 14px;
 }
 
 .forum-date {
-  color: #64748b;
+  color: var(--muted);
   font-size: 12px;
 }
 
 .forum-item-content h3 {
-  color: #17212b;
+  color: var(--text);
   font-size: 18px;
   margin: 0 0 10px;
 }
 
 .forum-item-content > p {
-  color: #64748b;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
   margin-bottom: 18px;
 }
-
-
-/* =========================
-   DISCUSSION FOOTER
-========================= */
 
 .forum-item-bottom {
   display: flex;
@@ -224,7 +185,7 @@
   align-items: center;
   gap: 15px;
   padding-top: 14px;
-  border-top: 1px solid #dde5e3;
+  border-top: 1px solid var(--border);
 }
 
 .forum-tags {
@@ -236,18 +197,13 @@
 
 .forum-language {
   display: inline-block;
-  background: #e2f3f0;
-  color: #0f766e;
+  background: var(--primary-light);
+  color: var(--primary);
   padding: 7px 12px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
 }
-
-
-/* =========================
-   DISCUSSION STATUS
-========================= */
 
 .forum-status {
   display: inline-block;
@@ -267,15 +223,10 @@
   color: #b87319;
 }
 
-
-/* =========================
-   VIEW BUTTON
-========================= */
-
 .forum-view-btn {
   background: white;
-  border: 1px solid #0f766e;
-  color: #0f766e;
+  border: 1px solid var(--primary);
+  color: var(--primary);
   border-radius: 8px;
   padding: 10px 16px;
   font-size: 13px;
@@ -284,37 +235,29 @@
 }
 
 .forum-view-btn:hover {
-  background: #0f766e;
+  background: var(--primary);
   color: white;
 }
-
-
-/* =========================
-   EMPTY STATE AND NOTE
-========================= */
 
 .forum-empty {
   padding: 35px;
   text-align: center;
-  color: #64748b;
+  color: var(--muted);
 }
 
 .forum-note {
-  color: #64748b;
+  color: var(--muted);
   font-size: 12px;
   margin-top: 20px;
 }
 
-
-/* =========================
-   DISCUSSION POPUP
-========================= */
+/* Discussion popup */
 
 .forum-modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: rgba(23, 33, 43, 0.5);
+  background: rgba(11,46,43, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -323,7 +266,7 @@
 
 .forum-modal {
   background: white;
-  border-radius: 18px;
+  border-radius: 10px;
   width: 100%;
   max-width: 650px;
   max-height: 90vh;
@@ -341,66 +284,56 @@
 }
 
 .forum-modal-header h2 {
-  color: #17212b;
+  color: var(--text);
   font-size: 23px;
   line-height: 1.4;
   margin: 14px 0 8px;
 }
 
 .forum-modal-header p {
-  color: #64748b;
+  color: var(--muted);
   font-size: 13px;
 }
 
 .forum-close-btn {
   border: none;
   background: transparent;
-  color: #64748b;
+  color: var(--muted);
   font-size: 28px;
   cursor: pointer;
   line-height: 1;
 }
 
-
-/* =========================
-   ORIGINAL QUESTION
-========================= */
-
 .forum-question {
   background: #f3f6f5;
-  border: 1px solid #dde5e3;
-  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
   padding: 18px;
   margin-bottom: 25px;
 }
 
 .forum-question strong,
 .forum-reply-item strong {
-  color: #17212b;
+  color: var(--text);
   font-size: 14px;
 }
 
 .forum-question p,
 .forum-reply-item p {
-  color: #64748b;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.7;
   margin-top: 8px;
 }
 
-
-/* =========================
-   REPLIES
-========================= */
-
 .forum-replies-title {
-  color: #17212b;
+  color: var(--text);
   font-size: 18px;
   margin-bottom: 15px;
 }
 
 .forum-no-replies {
-  color: #64748b;
+  color: var(--muted);
   font-size: 14px;
   padding: 18px;
   background: #f3f6f5;
@@ -409,17 +342,12 @@
 }
 
 .forum-reply-item {
-  border-left: 3px solid #0f766e;
-  background: #f3f9f8;
+  border-left: 3px solid var(--primary);
+  background: #f3f6f5;
   border-radius: 0 10px 10px 0;
   padding: 16px;
   margin-bottom: 12px;
 }
-
-
-/* =========================
-   REPLY FORM
-========================= */
 
 .forum-reply-form {
   display: flex;
@@ -427,11 +355,11 @@
   gap: 12px;
   margin-top: 25px;
   padding-top: 20px;
-  border-top: 1px solid #dde5e3;
+  border-top: 1px solid var(--border);
 }
 
 .forum-reply-form label {
-  color: #17212b;
+  color: var(--text);
   font-size: 14px;
   font-weight: 600;
 }
@@ -439,23 +367,23 @@
 .forum-reply-form textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #dde5e3;
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 13px 14px;
   font-size: 14px;
   font-family: inherit;
-  color: #17212b;
+  color: var(--text);
   resize: vertical;
   outline: none;
 }
 
 .forum-reply-form textarea:focus {
-  border-color: #0f766e;
+  border-color: var(--primary);
 }
 
 .forum-submit-btn {
   align-self: flex-end;
-  background: #0f766e;
+  background: var(--primary);
   color: white;
   border: none;
   border-radius: 9px;
@@ -465,13 +393,8 @@
 }
 
 .forum-submit-btn:hover {
-  background: #115e59;
+  background: var(--primary-dark);
 }
-
-
-/* =========================
-   RESPONSIVE DESIGN
-========================= */
 
 @media (max-width: 800px) {
   .forum-card-header {

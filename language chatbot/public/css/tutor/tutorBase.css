@@ -1,0 +1,28 @@
+/* Use the same global.css shell and palette as Tutor Analytics. */
+.tutor-shell main {
+  padding: 20px;
+  min-width: 0;
+}
+.tutor-shell main > [class$="-container"] {
+  width: 100%;
+  margin: 0 auto;
+}
+.tutor-shell main > .top:has(.who:empty) { margin: 0; }
+.tutor-shell :is(.tutor-heading,.students-heading,.forum-heading,.resources-heading) {
+  margin-bottom: 20px;
+}
+.tutor-shell main h1 { font-size: 24px; letter-spacing: normal; }
+.tutor-shell main button:not([class*="close"]) { border-radius: 8px; }
+.tutor-shell main :is(input,select,textarea) { min-width: 0; border-radius: 8px; }
+.tutor-shell .profile-container { margin: 0 auto; }
+.tutor-shell .profile-card { border-radius: 10px; }
+.tutor-shell .students-table-scroll { overflow-x: auto; }
+.tutor-shell .students-modal { max-height: 90vh; overflow: auto; overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+  .tutor-shell { flex-direction: column; }
+  .tutor-shell main { padding: 14px; }
+  .tutor-shell #menu { display: block; }
+  .tutor-shell #side { display: none; width: 100%; }
+  .tutor-shell #side.expanded { display: flex; }
+  .tutor-shell main > .top:has(.who:empty) { margin-bottom: 12px; }
+}

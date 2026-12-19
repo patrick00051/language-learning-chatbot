@@ -14,11 +14,11 @@
 
     <!-- Navigation Bar -->
     <header class="navbar">
-        <a href="../home/Home.html" class="logo">LinguaFlow</a>
+        <a href="../frontend/Home.html" class="logo">LinguaFlow</a>
 
         <nav>
-            <a href="../home/Home.html">Home</a>
-            <a href="../home/signup.html">Sign Up</a>
+            <a href="../frontend/Home.html">Home</a>
+            <a href="../frontend/Signup.html">Sign Up</a>
         </nav>
     </header>
 
@@ -26,7 +26,7 @@
     <main class="auth-container">
         <div class="auth-card">
 
-            <a href="../home/Home.html" class="back-link">← Back to Home</a>
+            <a href="../frontend/Home.html" class="back-link">← Back to Home</a>
 
             <div class="auth-heading">
                 <div class="auth-icon">💬</div>
@@ -58,14 +58,10 @@
                     >
                 </div>
 
-                <div style="text-align: right; margin-bottom: 20px;">
-                    <a
-                        href="#"
-                        style="color: var(--primary); font-size: 13px; font-weight: 700;"
-                    >
-                        Forgot Password?
-                    </a>
-                </div>
+                <details style="margin-bottom:20px">
+                    <summary style="cursor:pointer">Forgot Password?</summary>
+                    <p>Online password reset is unavailable. Contact your platform administrator for help. Never share your password.</p>
+                </details>
 
                 <button type="submit" class="button primary-button full-width">
                     Log In
@@ -77,20 +73,17 @@
 
             <div class="auth-switch">
                 Don't have an account?
-                <a href="../home/signup.html">Sign Up</a>
+                <a href="../frontend/Signup.html">Sign Up</a>
             </div>
 
         </div>
-        <p id="login-message" class="form-message" aria-live="polite"></p>
     </main>
 
     <!-- Footer -->
     <footer class="footer">
-        <a href="../home/Home.html" class="logo">LinguaFlow</a>
+        <a href="../frontend/Home.html" class="logo">LinguaFlow</a>
         <p>Learn a language. Connect with the world.</p>
     </footer>
-  <script src="../js/data.js"></script>
-    <script src="../js/script.js"></script>
     <script src="../js/auth.js"></script>
 </body>
 </html>

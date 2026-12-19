@@ -1,238 +1,394 @@
-// ===== PAGE SETUP =====
+
 const currentUser = requireRole(["admin"]);
 
-// Show who is logged in
 const who = document.getElementById("who");
 
 if (who && currentUser) {
-  who.textContent = currentUser.name;
+    who.textContent = currentUser.name;
 }
 
-// Log out
+// ===================== LOGOUT =====================
+
 const logoutButton = document.getElementById("logout");
 
 if (logoutButton) {
-  logoutButton.addEventListener("click", function (event) {
-    event.preventDefault();
-
-    localStorage.removeItem("linguaflow_current_user");
-    logout();
-  });
+    logoutButton.addEventListener("click", function (e) {
+        e.preventDefault();
+        logout();
+    });
 }
 
-// Open and close the sidebar from the menu button (small screens)
+// ===================== SIDEBAR =====================
+
 const menuButton = document.getElementById("menu");
 
 if (menuButton) {
-  menuButton.addEventListener("click", function () {
-    document.getElementById("side").classList.toggle("open");
-  });
+    menuButton.addEventListener("click", function () {
+        document.getElementById("side").classList.toggle("open");
+    });
 }
 
+// ===================== ELEMENTS =====================
 
-// ===== HELPERS =====
-
-// Short helper: $("#id") finds an element
 const $ = (selector) => document.querySelector(selector);
 
 const ROLES = ["student", "tutor", "admin"];
 
-// The user being edited, or null when adding a new one
+let users = [];
 let editingId = null;
 
-// Make text safe to put inside HTML
-function escapeHtml(text) {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-// Find a user by id (ids from data-attributes are text, so we use == on purpose)
 function findUser(id) {
-  return USERS.find((u) => u.id == id);
+    return users.find(user => user.id == id);
 }
 
-// Phase 2: replace with fetch("/api/users")
-function getUsers() {
-  return USERS;
+// ===================== LOAD USERS =====================
+
+async function loadUsers() {
+    try {
+        const data = await api("/admin/users" + queryString({
+            search: $("#q").value.trim(),
+            role: $("#fr").value,
+            status: $("#fs").value,
+            limit: 100
+        }));
+
+        users = data.users;
+        render();
+
+    } catch (error) {
+        showError(error);
+    }
 }
 
+// ===================== CREATE ELEMENT =====================
 
-// ===== TABLE =====
+function createElement(tag, text = "") {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    return element;
+}
 
-// The dropdown that lets you change a user's role directly in the table
+// ===================== ROLE DROPDOWN =====================
+
 function roleDropdown(user) {
-  let options = "";
+    const select = createElement("select");
 
-  for (const role of ROLES) {
-    const selected = role === user.role ? "selected" : "";
-    options += `<option ${selected}>${role}</option>`;
-  }
+    select.dataset.role = user.id;
 
-  return `<select data-role="${user.id}">${options}</select>`;
+    ROLES.forEach(function (role) {
+        const option = createElement("option", role);
+
+        option.value = role;
+        option.selected = user.role === role;
+
+        select.appendChild(option);
+    });
+
+    return select;
 }
 
-// One table row for one user
+// ===================== USER ROW =====================
+
 function userRow(user) {
-  const toggleLabel = user.status === "active" ? "Deactivate" : "Activate";
+    const row = document.createElement("tr");
 
-  return `
-    <tr>
-      <td>${escapeHtml(user.name)}</td>
-      <td>${escapeHtml(user.email)}</td>
-      <td>${roleDropdown(user)}</td>
-      <td><span class="st ${user.status}">${user.status}</span></td>
-      <td>
-        <button data-edit="${user.id}">Edit</button>
-        <button data-tog="${user.id}">${toggleLabel}</button>
-        <button class="dng" data-del="${user.id}">Delete</button>
-      </td>
-    </tr>`;
+    // Name
+    const nameCell = createElement("td", user.name);
+    row.appendChild(nameCell);
+
+    // Email
+    const emailCell = createElement("td", user.email);
+    row.appendChild(emailCell);
+
+    // Role
+    const roleCell = document.createElement("td");
+    roleCell.appendChild(roleDropdown(user));
+    row.appendChild(roleCell);
+
+    // Status
+    const statusCell = document.createElement("td");
+
+    const statusSpan = createElement("span", user.status);
+
+    statusSpan.className =
+        user.status === "active" ? "active" : "inactive";
+
+    statusCell.appendChild(statusSpan);
+    row.appendChild(statusCell);
+
+    // Actions
+    const actionsCell = document.createElement("td");
+
+    const editButton = createElement("button", "Edit");
+    editButton.type = "button";
+    editButton.dataset.edit = user.id;
+
+    const toggleButton = createElement(
+        "button",
+        user.status === "active" ? "Deactivate" : "Activate"
+    );
+
+    toggleButton.type = "button";
+    toggleButton.dataset.tog = user.id;
+
+    const deleteButton = createElement("button", "Delete");
+    deleteButton.type = "button";
+    deleteButton.dataset.del = user.id;
+
+    actionsCell.appendChild(editButton);
+    actionsCell.appendChild(toggleButton);
+    actionsCell.appendChild(deleteButton);
+
+    row.appendChild(actionsCell);
+
+    return row;
 }
 
-// Draw the table using the search box and the two filters
+// ===================== RENDER USERS =====================
+
 function render() {
-  const search = $("#q").value.toLowerCase();
-  const roleFilter = $("#fr").value;
-  const statusFilter = $("#fs").value;
+    const tableBody = $("#tb");
 
-  const matches = getUsers().filter((u) => {
-    const textMatch = (u.name + u.email).toLowerCase().includes(search);
-    const roleMatch = !roleFilter || u.role === roleFilter;
-    const statusMatch = !statusFilter || u.status === statusFilter;
+    tableBody.replaceChildren();
 
-    return textMatch && roleMatch && statusMatch;
-  });
+    if (users.length === 0) {
+        const row = document.createElement("tr");
+        const cell = createElement("td", "No users found.");
 
-  if (matches.length === 0) {
-    $("#tb").innerHTML = `<tr><td colspan="5" class="empty">No users match your search. Clear the filters to see everyone.</td></tr>`;
-    return;
-  }
+        cell.colSpan = 5;
 
-  let rows = "";
+        row.appendChild(cell);
+        tableBody.appendChild(row);
 
-  for (const user of matches) {
-    rows += userRow(user);
-  }
+        return;
+    }
 
-  $("#tb").innerHTML = rows;
+    users.forEach(function (user) {
+        tableBody.appendChild(userRow(user));
+    });
 }
 
+// ===================== OPEN FORM =====================
 
-// ===== ADD / EDIT POPUP =====
-
-// Open the popup. Pass a user to edit, or null to add a new one.
 function openForm(user) {
-  editingId = user ? user.id : null;
+    editingId = user ? user.id : null;
 
-  $("#dt").textContent = user ? "Edit user" : "Add user";
-  $("#n").value = user ? user.name : "";
-  $("#e").value = user ? user.email : "";
-  $("#r").value = user ? user.role : "student";
+    $("#dt").textContent = user ? "Edit User" : "Add User";
 
-  // Clear old error messages
-  $("#en").textContent = "";
-  $("#ee").textContent = "";
+    $("#n").value = user ? user.name : "";
+    $("#e").value = user ? user.email : "";
+    $("#r").value = user ? user.role : "student";
 
-  $("#dlg").showModal();
+    $("#en").textContent = "";
+    $("#ee").textContent = "";
+
+    $("#dlg").showModal();
 }
 
-// Returns an error message, or "" if the name is fine
+// ===================== VALIDATION =====================
+
 function checkName(name) {
-  return name.length >= 2 ? "" : "Enter a name with at least 2 characters.";
+    if (name.length < 2) {
+        return "Name must contain at least 2 characters.";
+    }
+
+    return "";
 }
 
-// Returns an error message, or "" if the email is fine
 function checkEmail(email) {
-  if (!/^\S+@\S+\.\S+$/.test(email)) {
-    return "Enter a valid email address.";
-  }
+    const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  const usedByAnother = USERS.some((u) => u.email === email && u.id !== editingId);
+    if (!pattern.test(email)) {
+        return "Please enter a valid email address.";
+    }
 
-  if (usedByAnother) {
-    return "This email is already used.";
-  }
-
-  return "";
+    return "";
 }
 
-// When the form is submitted
-$("#f").onsubmit = (event) => {
-  event.preventDefault();
+// ===================== ADD / UPDATE USER =====================
 
-  const name = $("#n").value.trim();
-  const email = $("#e").value.trim().toLowerCase();
-  const role = $("#r").value;
+$("#f").addEventListener("submit", async function (e) {
+    e.preventDefault();
 
-  // Show errors and stop if something is wrong
-  const nameError = checkName(name);
-  const emailError = checkEmail(email);
+    const name = $("#n").value.trim();
+    const email = $("#e").value.trim();
+    const role = $("#r").value;
 
-  $("#en").textContent = nameError;
-  $("#ee").textContent = emailError;
+    const nameError = checkName(name);
+    const emailError = checkEmail(email);
 
-  if (nameError || emailError) return;
+    $("#en").textContent = nameError;
+    $("#ee").textContent = emailError;
 
-  if (editingId) {
-    // Update the existing user
-    Object.assign(findUser(editingId), { name, email, role });
-  } else {
-    // Add a new user (Phase 2: the server will create the id and password)
-    USERS.push({ id: Date.now(), name, email, password: "1234", role, status: "active" });
-  }
+    if (nameError || emailError) {
+        return;
+    }
 
-  $("#dlg").close();
-  render();
-};
+    try {
+        if (editingId) {
 
+            const existingUser = findUser(editingId);
 
-// ===== TABLE BUTTONS =====
-// One click listener for the whole table (works for rows added later too)
-$("#tb").onclick = (event) => {
-  const data = event.target.dataset;
+            await api("/admin/users/update?id=" + editingId, {
+                method: "PUT",
+                body: {
+                    name: name,
+                    email: email,
+                    role: role,
+                    preferredLanguage: existingUser?.preferredLanguage || "",
+                    learningGoal: existingUser?.learningGoal || ""
+                }
+            });
 
-  if (data.edit) {
-    openForm(findUser(data.edit));
-  }
+            alert("User updated successfully.");
 
-  if (data.tog) {
-    const user = findUser(data.tog);
+        } else {
 
-    user.status = user.status === "active" ? "inactive" : "active";
-    render();
-  }
+            const created = await api("/admin/users", {
+                method: "POST",
+                body: {
+                    name: name,
+                    email: email,
+                    role: role
+                }
+            });
 
-  if (data.del && confirm("Delete this user? This cannot be undone.")) {
-    const user = findUser(data.del);
+            alert(
+                "User created successfully.\n\n" +
+                "Temporary password: " +
+                created.temporary_password
+            );
+        }
 
-    USERS.splice(USERS.indexOf(user), 1);
-    render();
-  }
-};
+        $("#dlg").close();
 
-// Changing a role dropdown in the table
-$("#tb").onchange = (event) => {
-  const id = event.target.dataset.role;
+        await loadUsers();
 
-  if (id) {
-    findUser(id).role = event.target.value;
-    render();
-  }
-};
+    } catch (error) {
+        showError(error);
+    }
+});
 
+// ===================== TABLE BUTTONS =====================
 
-// ===== OTHER BUTTONS =====
-$("#add").onclick = () => openForm(null);
-$("#cancel").onclick = () => $("#dlg").close();
+$("#tb").addEventListener("click", async function (e) {
 
-// Redraw the table when the search or filters change
-$("#q").oninput = render;
-$("#fr").onchange = render;
-$("#fs").onchange = render;
+    const button = e.target.closest("button");
 
+    if (!button) return;
 
-// ===== START =====
-render();
+    // EDIT USER
+    const editId = button.dataset.edit;
+
+    if (editId) {
+        const user = findUser(editId);
+
+        if (user) {
+            openForm(user);
+        }
+
+        return;
+    }
+
+    // ACTIVATE / DEACTIVATE USER
+    const toggleId = button.dataset.tog;
+
+    if (toggleId) {
+        const user = findUser(toggleId);
+
+        if (!user) return;
+
+        const newStatus =
+            user.status === "active" ? "inactive" : "active";
+
+        try {
+            await api("/admin/users/status?id=" + user.id, {
+                method: "PATCH",
+                body: {
+                    status: newStatus
+                }
+            });
+
+            await loadUsers();
+
+        } catch (error) {
+            showError(error);
+        }
+
+        return;
+    }
+
+    // DELETE USER
+    const deleteId = button.dataset.del;
+
+    if (deleteId) {
+        const confirmed = confirm(
+            "Are you sure you want to delete this user?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            await api("/admin/users/delete?id=" + deleteId, {
+                method: "DELETE"
+            });
+
+            alert("User deleted successfully.");
+
+            await loadUsers();
+
+        } catch (error) {
+            showError(error);
+        }
+    }
+});
+
+// ===================== CHANGE USER ROLE =====================
+
+$("#tb").addEventListener("change", async function (e) {
+
+    const id = e.target.dataset.role;
+
+    if (!id) return;
+
+    try {
+        await api("/admin/users/role?id=" + id, {
+            method: "PATCH",
+            body: {
+                role: e.target.value
+            }
+        });
+
+        alert("User role updated successfully.");
+
+        await loadUsers();
+
+    } catch (error) {
+        showError(error);
+    }
+});
+
+// ===================== ADD BUTTON =====================
+
+$("#add").addEventListener("click", function () {
+    openForm(null);
+});
+
+// ===================== CANCEL BUTTON =====================
+
+$("#cancel").addEventListener("click", function () {
+    $("#dlg").close();
+});
+
+// ===================== SEARCH =====================
+
+$("#q").addEventListener("input", debounce(loadUsers));
+
+// ===================== FILTERS =====================
+
+$("#fr").addEventListener("change", loadUsers);
+$("#fs").addEventListener("change", loadUsers);
+
+// ===================== INITIAL LOAD =====================
+
+loadUsers();
