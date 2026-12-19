@@ -34,4 +34,9 @@ final class Database
         }
         return self::$connection;
     }
+    
+}
+function db(): PDO
+{
+    return Database::connection();
 }

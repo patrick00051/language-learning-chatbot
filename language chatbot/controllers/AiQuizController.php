@@ -25,7 +25,7 @@ function quizGenerate() {
   });
 
   $user = requireRole(["student", "tutor"]);
-  $body = getBody();
+$body = readJsonBody();
   $lang = $body["lang"] ?? "";
   $level = $body["level"] ?? "";
 

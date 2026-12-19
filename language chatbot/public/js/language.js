@@ -1,5 +1,5 @@
 // Languages page (SR-L1 to SR-L4) connected to the PHP/MySQL backend.
-const API_BASE = "../routes/api.php";
+const API_BASE = "../../api";
 const LANGS = [
   { code: "en", name: "English", native: "English", color: "var(--en)" },
   { code: "fr", name: "French", native: "Français", color: "var(--fr)" },
@@ -11,14 +11,42 @@ const LEVELS = ["Beginner", "Intermediate", "Advanced"];
 const $ = id => document.getElementById(id);
 
 async function api(path, options = {}) {
-  const response = await fetch(`${API_BASE}${path}`, {
+  const route = path.replace(/^\/+/, "");
+  const method = (options.method || "GET").toUpperCase();
+
+  const response = await fetch(`${API_BASE}/${route}`, {
+    ...options,
+    method,
     credentials: "same-origin",
-    headers: { "Accept": "application/json", ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) },
-    ...options
+
+    headers: {
+      "Accept": "application/json",
+
+      ...(options.body ? {
+        "Content-Type": "application/json"
+      } : {}),
+
+      ...(!["GET", "HEAD"].includes(method) ? {
+        "X-LinguaFlow-Request": "1"
+      } : {}),
+
+      ...(options.headers || {})
+    }
   });
+
   const type = response.headers.get("content-type") || "";
-  const data = type.includes("application/json") ? await response.json() : null;
-  if (!response.ok) throw new Error(data?.error || `Request failed (${response.status})`);
+  const data = type.includes("application/json")
+    ? await response.json()
+    : null;
+
+  if (!response.ok) {
+    throw new Error(
+      data?.error ||
+      data?.message ||
+      `Request failed (${response.status})`
+    );
+  }
+
   return data;
 }
 function el(tag, props = {}, text) {

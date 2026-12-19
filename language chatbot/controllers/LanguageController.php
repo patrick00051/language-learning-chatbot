@@ -34,7 +34,7 @@ function languageMine() {
 // PUT /api/student/languages/{code}   body: { "level": "Intermediate" }
 function languageSetLevel($code) {
   $user = requireRole(["student", "tutor"]);
-  $body = getBody();
+  $body = readJsonBody();
   $level = $body["level"] ?? "";
 
   if (!in_array($level, LEVELS)) {
@@ -50,15 +50,20 @@ function languageSetLevel($code) {
 
 // PUT /api/student/current-language   body: { "code": "fr" }
 function languageSetCurrent() {
-  $user = requireRole(["student", "tutor"]);
-  $body = getBody();
-  $code = $body["code"] ?? "";
+    $user = requireRole(["student", "tutor"]);
 
-  $language = getLanguageByCode($code);
-  if (!$language) sendJson(["error" => "Language not found."], 404);
+    $body = readJsonBody();
+    $code = $body["code"] ?? "";
 
-  if (!setCurrentPath($user["id"], $language["id"])) {
-    sendJson(["error" => "Could not save the language."], 500);
-  }
-  sendJson(["saved" => true, "current" => $code]);
+    $language = getLanguageByCode($code);
+
+    if (!$language) {
+        sendJson(["error" => "Language not found."], 404);
+    }
+
+    if (!setCurrentPath($user["id"], $language["id"])) {
+        sendJson(["error" => "Could not save the language."], 500);
+    }
+
+    sendJson(["saved" => true, "current" => $code]);
 }
