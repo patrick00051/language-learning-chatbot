@@ -4,10 +4,17 @@
 // The API key stays here on the server and is never sent to the browser.
 
 function aiConfigLoaded() {
-  $file = __DIR__ . "/../config/ai.php";
-  if (!file_exists($file)) return false;
-  require_once $file;
-  return defined("AI_API_KEY") && AI_API_KEY !== "" && strpos(AI_API_KEY, "PASTE_YOUR") !== 0;
+    $file = __DIR__ . "/../config/ai.php";
+
+    if (!file_exists($file)) {
+        return false;
+    }
+
+    require_once $file;
+
+    return defined("GROQ_API_KEY")
+        && GROQ_API_KEY !== ""
+        && strpos(GROQ_API_KEY, "PASTE_YOUR") !== 0;
 }
 
 // The two tables are created automatically the first time they are needed.
@@ -101,30 +108,52 @@ function aiPost($url, $headers, $payload) {
 
 // Groq (free tier, very fast). Uses the OpenAI-style chat API.
 function aiCallGroq($system, $prompt) {
-  [$status, $data] = aiPost("https://api.groq.com/openai/v1/chat/completions", [
-    "authorization: Bearer " . AI_API_KEY
-  ], [
-    "model"           => AI_MODEL,
-    "messages"        => [
-      ["role" => "system", "content" => $system],
-      ["role" => "user",   "content" => $prompt]
-    ],
-    "response_format" => ["type" => "json_object"],
-    "temperature"     => 0.9,
-    "max_tokens"      => 4000
-  ]);
+    [$status, $data] = aiPost(
+        "https://api.groq.com/openai/v1/chat/completions",
+        [
+            "authorization: Bearer " . GROQ_API_KEY
+        ],
+        [
+            "model" => AI_MODEL,
+            "messages" => [
+                ["role" => "system", "content" => $system],
+                ["role" => "user", "content" => $prompt]
+            ],
+            "response_format" => ["type" => "json_object"],
+            "temperature" => 0.9,
+            "max_tokens" => 4000
+        ]
+    );
 
-  $message = $data["error"]["message"] ?? "";
-  if ($status === 401) throw new Exception("The AI key is not valid. Check AI_API_KEY in config/ai.php.");
-  if ($status === 404 || stripos($message, "model") !== false && $status === 400) {
-    throw new Exception("The AI model '" . AI_MODEL . "' is not available. Open console.groq.com/docs/models, copy a current model name, and set AI_MODEL in config/ai.php.");
-  }
-  if ($status === 429) throw new Exception("The free AI limit was reached. Wait a minute and try again.");
-  if ($status >= 400) throw new Exception("The AI service returned an error: " . ($message ?: "status $status"));
+    $message = $data["error"]["message"] ?? "";
 
-  $text = $data["choices"][0]["message"]["content"] ?? "";
-  if ($text === "") throw new Exception("The AI returned an empty answer. Try again.");
-  return $text;
+    if ($status === 401) {
+        throw new Exception("The AI key is not valid. Check GROQ_API_KEY in config/ai.php.");
+    }
+
+    if ($status === 404 || (stripos($message, "model") !== false && $status === 400)) {
+        throw new Exception(
+            "The AI model '" . AI_MODEL . "' is not available. Check AI_MODEL in config/ai.php."
+        );
+    }
+
+    if ($status === 429) {
+        throw new Exception("The AI usage limit was reached. Wait and try again.");
+    }
+
+    if ($status >= 400) {
+        throw new Exception(
+            "The AI service returned an error: " . ($message ?: "status $status")
+        );
+    }
+
+    $text = $data["choices"][0]["message"]["content"] ?? "";
+
+    if ($text === "") {
+        throw new Exception("The AI returned an empty answer. Try again.");
+    }
+
+    return $text;
 }
 
 // Google Gemini (has a free tier)
