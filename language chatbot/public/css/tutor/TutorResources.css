@@ -382,3 +382,40 @@
   overflow-wrap: anywhere;
   min-width: 0;
 }
+
+/* Attached files (PDF / Exercise) */
+.resource-file-field[hidden] {
+  display: none;
+}
+.resource-modal input[type="file"] {
+  padding: 9px 10px;
+  cursor: pointer;
+}
+.resource-file-hint {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted, #6b7280);
+}
+.resource-file-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  max-width: 100%;
+}
+.resource-file-link:hover {
+  border-color: var(--primary);
+}
+.resource-file-missing {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #b45309;
+}

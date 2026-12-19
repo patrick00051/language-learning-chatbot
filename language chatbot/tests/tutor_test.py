@@ -1,6 +1,7 @@
 """Run on a disposable local test database after users.sql and tutor.sql."""
 import os
 import secrets
+import tempfile
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
@@ -50,9 +51,21 @@ def run(browser):
         page.click("#open-resource")
         page.fill("#new-title", "Original")
         page.click("#resource-form [type=submit]")
+        expect(page.locator("#new-file:invalid")).to_have_count(1)  # PDF resources need a file
+        sample = tempfile.NamedTemporaryFile(suffix=".pdf", delete=False)
+        sample.write(b"%PDF-1.4\n%%EOF\n")
+        sample.close()
+        page.set_input_files("#new-file", sample.name)
+        page.click("#resource-form [type=submit]")
         expect(page.locator("#total-resources")).to_have_text("1")
         original, = check(page.request.get(API + "tutor/resources"))
         resource_id = int(original["id"])
+        if (original.get("file") or {}).get("kind") != "pdf":
+            raise AssertionError("PDF was not attached")
+        pdf = page.request.get(API + f"tutor/file&id={resource_id}")
+        if pdf.status != 200 or not pdf.body().startswith(b"%PDF-"):
+            raise AssertionError("Attached PDF could not be opened")
+        os.unlink(sample.name)
         print("PASS create, read, role and method checks")
 
         page.click(".resource-edit-btn")
@@ -95,6 +108,8 @@ def run(browser):
             check(page.request.put(update, data={**edited, key: bad}, headers=HEADERS), 400)
         actual, = check(page.request.get(API + "tutor/resources"))
         actual["id"] = int(actual["id"])
+        if actual.pop("file") is not None:
+            raise AssertionError("Video resource kept a file")
         if actual != edited:
             raise AssertionError("Saved record changed unexpectedly")
         page.once("dialog", lambda dialog: dialog.dismiss())

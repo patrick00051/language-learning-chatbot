@@ -30,33 +30,90 @@ final class Tutor {
             WHERE s.tutor_id=? AND u.role=\'student\' AND u.status=\'active\' ORDER BY u.name')->fetchAll();
     }
 
+    private const STORAGE = __DIR__ . '/../storage/tutor_resources/';
+
     public function resources(): array {
-        return $this->query('SELECT id,title,language,type,level,description FROM tutor_resources
+        $rows = $this->query('SELECT id,title,language,type,level,description,file_type,original_name FROM tutor_resources
             WHERE tutor_id=? ORDER BY id DESC')->fetchAll();
+        foreach ($rows as &$row) {
+            $row['file'] = $row['file_type'] === null ? null : [
+                'name' => $row['original_name'],
+                'kind' => $row['file_type'] === 'application/pdf' ? 'pdf' : 'image',
+            ];
+            unset($row['file_type'], $row['original_name']);
+        }
+        return $rows;
     }
 
-    public function add(array $fields): void {
+    /** $file: validated upload ['tmp','mime','ext','name'] or null. */
+    public function add(array $fields, ?array $file = null): void {
         $this->query('INSERT INTO tutor_resources(tutor_id,title,language,type,level,description)
             VALUES (?,?,?,?,?,?)', $fields);
+        if ($file) $this->attach((int)$this->db->lastInsertId(), $file);
     }
 
-    public function update(int $id, array $fields): bool
+    public function update(int $id, array $fields, ?array $file = null, bool $removeFile = false): bool
     {
+        $current = $this->query('SELECT file_name FROM tutor_resources WHERE tutor_id=? AND id=?', [$id])->fetch();
+        if ($current === false) return false;
         $stmt = $this->db->prepare(
             'UPDATE tutor_resources SET title=?, language=?, type=?, level=?, description=?
              WHERE tutor_id=? AND id=?'
         );
         $stmt->execute([...$fields, $this->id, $id]);
-        if ($stmt->rowCount() > 0) return true;
+        if ($file) {
+            $this->attach($id, $file);
+        } elseif ($removeFile && $current['file_name'] !== null) {
+            $this->query('UPDATE tutor_resources SET file_name=NULL,file_type=NULL,original_name=NULL WHERE tutor_id=? AND id=?', [$id]);
+            $this->removeStored($current['file_name']);
+        }
+        return true;
+    }
 
-        // MySQL reports zero changes when saving identical values.
-        return (bool) $this->query(
-            'SELECT 1 FROM tutor_resources WHERE tutor_id=? AND id=?', [$id]
-        )->fetchColumn();
+    public function owns(int $id): bool {
+        return (bool)$this->query('SELECT 1 FROM tutor_resources WHERE tutor_id=? AND id=?', [$id])->fetchColumn();
+    }
+
+    /** MIME type of the stored file, or null when the resource has none (or is not owned). */
+    public function fileType(int $id): ?string {
+        $type = $this->query('SELECT file_type FROM tutor_resources WHERE tutor_id=? AND id=?', [$id])->fetchColumn();
+        return is_string($type) ? $type : null;
+    }
+
+    /** Stored file for the owner: ['path','mime','name'] or null. */
+    public function file(int $id): ?array {
+        $row = $this->query('SELECT file_name,file_type,original_name FROM tutor_resources
+            WHERE tutor_id=? AND id=? AND file_name IS NOT NULL', [$id])->fetch();
+        if (!$row || !preg_match('/^[a-f0-9]{32}\.(pdf|png|jpg)$/D', $row['file_name'])) return null;
+        $path = self::STORAGE . $row['file_name'];
+        return is_file($path) ? ['path' => $path, 'mime' => $row['file_type'], 'name' => $row['original_name']] : null;
     }
 
     public function delete(int $id): bool {
-        return $this->query('DELETE FROM tutor_resources WHERE tutor_id=? AND id=?', [$id])->rowCount() === 1;
+        $name = $this->query('SELECT file_name FROM tutor_resources WHERE tutor_id=? AND id=?', [$id])->fetchColumn();
+        $deleted = $this->query('DELETE FROM tutor_resources WHERE tutor_id=? AND id=?', [$id])->rowCount() === 1;
+        if ($deleted && is_string($name)) $this->removeStored($name);
+        return $deleted;
+    }
+
+    private function attach(int $id, array $file): void {
+        if (!is_dir(self::STORAGE) && !mkdir(self::STORAGE, 0750, true) && !is_dir(self::STORAGE)) {
+            throw new \RuntimeException('Upload folder unavailable.');
+        }
+        $name = bin2hex(random_bytes(16)) . '.' . $file['ext'];
+        if (!move_uploaded_file($file['tmp'], self::STORAGE . $name)) {
+            throw new \RuntimeException('Could not save the uploaded file.');
+        }
+        $old = $this->query('SELECT file_name FROM tutor_resources WHERE tutor_id=? AND id=?', [$id])->fetchColumn();
+        $this->db->prepare('UPDATE tutor_resources SET file_name=?,file_type=?,original_name=? WHERE tutor_id=? AND id=?')
+            ->execute([$name, $file['mime'], $file['name'], $this->id, $id]);
+        if (is_string($old)) $this->removeStored($old);
+    }
+
+    private function removeStored(string $name): void {
+        if (preg_match('/^[a-f0-9]{32}\.(pdf|png|jpg)$/D', $name) && is_file(self::STORAGE . $name)) {
+            unlink(self::STORAGE . $name);
+        }
     }
 
     public function forum(): array {

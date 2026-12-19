@@ -35,3 +35,9 @@ CREATE TABLE IF NOT EXISTS tutor_comments (
  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(post_id) REFERENCES tutor_posts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Attached files for PDF and Exercise resources (stored in storage/tutor_resources, served only to the owner).
+SET @ddl = IF(EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='tutor_resources' AND column_name='file_name'), 'SELECT 1', 'ALTER TABLE tutor_resources ADD COLUMN file_name VARCHAR(64) NULL, ADD COLUMN file_type VARCHAR(50) NULL, ADD COLUMN original_name VARCHAR(255) NULL');
+PREPARE tutor_stmt FROM @ddl;
+EXECUTE tutor_stmt;
+DEALLOCATE PREPARE tutor_stmt;

@@ -12,6 +12,35 @@ async function tutorApi(action, input) {
   return result.data;
 }
 
+// Multipart write used when a file is attached (JSON requests cannot carry files).
+async function tutorUpload(action, formData) {
+  let response;
+  try {
+    response = await fetch("../index.php?route=tutor/" + action, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { Accept: "application/json", "X-LinguaFlow-Request": "1" },
+      body: formData,
+    });
+  } catch {
+    throw new Error("Cannot connect to the PHP server.");
+  }
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    const error = new Error(response.status === 413 ? "The file must be 10 MB or smaller." : "Upload failed.");
+    error.status = response.status;
+    throw error;
+  }
+  if (!response.ok || !result.success) {
+    const error = new Error(result.message || "Upload failed.");
+    error.status = response.status;
+    throw error;
+  }
+  return result.data;
+}
+
 async function runTutor(task, button) {
   if (button) button.disabled = true;
   try {
