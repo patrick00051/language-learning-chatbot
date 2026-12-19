@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-define('GROQ_API_KEY', );
+define('GROQ_API_KEY','' );
 
 define('AI_MAX_QUIZZES_PER_HOUR', 5);
 
