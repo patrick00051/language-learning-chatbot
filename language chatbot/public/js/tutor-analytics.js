@@ -157,12 +157,8 @@ async function loadAnalytics() {
   try {
     const response = await apiRequest('tutor/analytics');
     dashboard = response.data;
-    const profile = await apiRequest('profile');
-    document.getElementById('who').textContent = profile.data.user.name;
     render();
   } catch (error) {
-    if (error.status === 401) return location.replace('../frontend/Login.html');
-    if (error.status === 403) return location.replace('../frontend/Profile.html');
     $('#analytics-content').hidden = true;
     $('#analytics-empty').hidden = false;
     $('#analytics-empty').textContent = 'Unable to load tutor analytics.';
